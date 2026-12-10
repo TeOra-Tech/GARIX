@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { registerSchema, otpSchema, IRISH_COUNTIES, type RegisterData } from '@/lib/validation/auth';
-import { OAuthButtons } from '@/components/auth/oauth-buttons';
+import { OAUTH_ENABLED, OAuthButtons } from '@/components/auth/oauth-buttons';
 import { Field, inputCls } from '@/components/auth/field';
 
 type FormState = {
@@ -159,90 +159,94 @@ function RegisterForm() {
 
       {step === 'details' ? (
         <>
-          <p className="mt-2 text-paper/70">
-            {isFleet
-              ? `Manage unlimited vehicles, service history and reminders for your whole fleet — €${5}/vehicle per month. Set up billing after you verify your email.`
-              : 'Post repair requests, compare VAT-itemised quotes, and book trusted garages.'}
-          </p>
-          <form onSubmit={submitDetails} className="mt-8 space-y-4" noValidate>
-            <Field label="Full name" htmlFor="fullName" error={errors['fullName']}>
-              <input id="fullName" autoComplete="name" required className={inputCls}
-                value={form.fullName} onChange={(e) => set('fullName', e.target.value)} />
-            </Field>
-            <Field label="Email address" htmlFor="email" error={errors['email']}>
-              <input id="email" type="email" autoComplete="email" required className={inputCls}
-                value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="you@example.ie" />
-            </Field>
-            <Field label="Mobile number" htmlFor="mobile" error={errors['mobile']}>
-              <input id="mobile" type="tel" autoComplete="tel" required className={inputCls}
-                value={form.mobile} onChange={(e) => set('mobile', e.target.value)} placeholder="087 123 4567" />
-            </Field>
+            <p className="mt-2 text-paper/70">
+              {isFleet
+                ? `Manage unlimited vehicles, service history and reminders for your whole fleet — €${5}/vehicle per month. Set up billing after you verify your email.`
+                : 'Post repair requests, compare VAT-itemised quotes, and book trusted garages.'}
+            </p>
+            <form onSubmit={submitDetails} className="mt-8 space-y-4" noValidate>
+              <Field label="Full name" htmlFor="fullName" error={errors['fullName']}>
+                <input id="fullName" autoComplete="name" required className={inputCls}
+                  value={form.fullName} onChange={(e) => set('fullName', e.target.value)} />
+              </Field>
+              <Field label="Email address" htmlFor="email" error={errors['email']}>
+                <input id="email" type="email" autoComplete="email" required className={inputCls}
+                  value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="you@example.ie" />
+              </Field>
+              <Field label="Mobile number" htmlFor="mobile" error={errors['mobile']}>
+                <input id="mobile" type="tel" autoComplete="tel" required className={inputCls}
+                  value={form.mobile} onChange={(e) => set('mobile', e.target.value)} placeholder="087 123 4567" />
+              </Field>
 
-            <fieldset className="space-y-4 rounded-lg border border-ink-line p-4">
-              <legend className="px-1 text-sm font-medium text-paper/80">Address</legend>
-              <Field label="Address line 1" htmlFor="line1" error={errors['address.line1']}>
-                <input id="line1" autoComplete="address-line1" required className={inputCls}
-                  value={form.line1} onChange={(e) => set('line1', e.target.value)} />
-              </Field>
-              <Field label="Address line 2 (optional)" htmlFor="line2" error={errors['address.line2']}>
-                <input id="line2" autoComplete="address-line2" className={inputCls}
-                  value={form.line2} onChange={(e) => set('line2', e.target.value)} />
-              </Field>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label="Town or city" htmlFor="town" error={errors['address.town']}>
-                  <input id="town" autoComplete="address-level2" required className={inputCls}
-                    value={form.town} onChange={(e) => set('town', e.target.value)} />
+              <fieldset className="space-y-4 rounded-lg border border-ink-line p-4">
+                <legend className="px-1 text-sm font-medium text-paper/80">Address</legend>
+                <Field label="Address line 1" htmlFor="line1" error={errors['address.line1']}>
+                  <input id="line1" autoComplete="address-line1" required className={inputCls}
+                    value={form.line1} onChange={(e) => set('line1', e.target.value)} />
                 </Field>
-                <Field label="County" htmlFor="county" error={errors['address.county']}>
-                  <select id="county" required className={inputCls}
-                    value={form.county} onChange={(e) => set('county', e.target.value)}>
-                    <option value="">Choose…</option>
-                    {IRISH_COUNTIES.map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
+                <Field label="Address line 2 (optional)" htmlFor="line2" error={errors['address.line2']}>
+                  <input id="line2" autoComplete="address-line2" className={inputCls}
+                    value={form.line2} onChange={(e) => set('line2', e.target.value)} />
                 </Field>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Town or city" htmlFor="town" error={errors['address.town']}>
+                    <input id="town" autoComplete="address-level2" required className={inputCls}
+                      value={form.town} onChange={(e) => set('town', e.target.value)} />
+                  </Field>
+                  <Field label="County" htmlFor="county" error={errors['address.county']}>
+                    <select id="county" required className={inputCls}
+                      value={form.county} onChange={(e) => set('county', e.target.value)}>
+                      <option value="">Choose…</option>
+                      {IRISH_COUNTIES.map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+                <Field label="Eircode (optional)" htmlFor="eircode" error={errors['address.eircode']}>
+                  <input id="eircode" autoComplete="postal-code" className={inputCls}
+                    value={form.eircode} onChange={(e) => set('eircode', e.target.value)} placeholder="D02 X285" />
+                </Field>
+              </fieldset>
+
+              <div className="space-y-3">
+                <label className="flex items-start gap-3 text-sm text-paper/80">
+                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-volt"
+                    checked={form.termsAccepted} onChange={(e) => set('termsAccepted', e.target.checked)} />
+                  <span>
+                    I accept the{' '}
+                    <Link href="/legal/terms" className="text-volt-bright hover:underline" target="_blank">terms of service</Link>{' '}
+                    and{' '}
+                    <Link href="/legal/privacy" className="text-volt-bright hover:underline" target="_blank">privacy policy</Link>
+                  </span>
+                </label>
+                {errors['termsAccepted'] && (
+                  <p role="alert" className="text-sm text-danger">{errors['termsAccepted']}</p>
+                )}
+                <label className="flex items-start gap-3 text-sm text-paper/70">
+                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-volt"
+                    checked={form.marketingOptIn} onChange={(e) => set('marketingOptIn', e.target.checked)} />
+                  <span>Send me occasional offers and product updates (optional)</span>
+                </label>
               </div>
-              <Field label="Eircode (optional)" htmlFor="eircode" error={errors['address.eircode']}>
-                <input id="eircode" autoComplete="postal-code" className={inputCls}
-                  value={form.eircode} onChange={(e) => set('eircode', e.target.value)} placeholder="D02 X285" />
-              </Field>
-            </fieldset>
 
-            <div className="space-y-3">
-              <label className="flex items-start gap-3 text-sm text-paper/80">
-                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-volt"
-                  checked={form.termsAccepted} onChange={(e) => set('termsAccepted', e.target.checked)} />
-                <span>
-                  I accept the{' '}
-                  <Link href="/legal/terms" className="text-volt-bright hover:underline" target="_blank">terms of service</Link>{' '}
-                  and{' '}
-                  <Link href="/legal/privacy" className="text-volt-bright hover:underline" target="_blank">privacy policy</Link>
-                </span>
-              </label>
-              {errors['termsAccepted'] && (
-                <p role="alert" className="text-sm text-danger">{errors['termsAccepted']}</p>
-              )}
-              <label className="flex items-start gap-3 text-sm text-paper/70">
-                <input type="checkbox" className="mt-0.5 h-4 w-4 accent-volt"
-                  checked={form.marketingOptIn} onChange={(e) => set('marketingOptIn', e.target.checked)} />
-                <span>Send me occasional offers and product updates (optional)</span>
-              </label>
-            </div>
+              {formError && <p role="alert" className="text-sm text-danger">{formError}</p>}
 
-            {formError && <p role="alert" className="text-sm text-danger">{formError}</p>}
+              <button type="submit" className="btn-primary w-full" disabled={pending}>
+                {pending ? 'Sending code…' : 'Continue'}
+              </button>
+            </form>
 
-            <button type="submit" className="btn-primary w-full" disabled={pending}>
-              {pending ? 'Sending code…' : 'Continue'}
-            </button>
-          </form>
-
-          <div className="my-8 flex items-center gap-4 text-xs uppercase tracking-widest text-paper/70">
-            <span className="h-px flex-1 bg-ink-line" aria-hidden />
-            or
-            <span className="h-px flex-1 bg-ink-line" aria-hidden />
-          </div>
-          <OAuthButtons />
+            {OAUTH_ENABLED && (
+              <>
+              <div className="my-8 flex items-center gap-4 text-xs uppercase tracking-widest text-paper/70">
+                <span className="h-px flex-1 bg-ink-line" aria-hidden />
+                or
+                <span className="h-px flex-1 bg-ink-line" aria-hidden />
+              </div>
+              <OAuthButtons />
+            </>
+          )}
           <p className="mt-8 text-sm text-paper/70">
             Already have an account?{' '}
             <Link href="/auth/login" className="text-volt-bright hover:underline">Log in</Link>
@@ -254,17 +258,17 @@ function RegisterForm() {
           <p className="mt-2 text-sm text-paper/70">
             {isFleet ? (
               <>
-                Just one or two cars?{' '}
-                <Link href="/auth/register" className="text-volt-bright hover:underline">
-                  Create a free individual account
-                </Link>
+                  Just one or two cars?{' '}
+                  <Link href="/auth/register" className="text-volt-bright hover:underline">
+                    Create a free individual account
+                  </Link>
               </>
             ) : (
               <>
-                Managing a fleet of vehicles?{' '}
-                <Link href="/auth/register?type=fleet" className="text-volt-bright hover:underline">
-                  Create a business account
-                </Link>
+                  Managing a fleet of vehicles?{' '}
+                  <Link href="/auth/register?type=fleet" className="text-volt-bright hover:underline">
+                    Create a business account
+                  </Link>
               </>
             )}
           </p>
