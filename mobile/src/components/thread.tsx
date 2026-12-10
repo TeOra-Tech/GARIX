@@ -99,9 +99,6 @@ export function Thread({ id, side }: { id: string; side: 'customer' | 'garage' }
         }}
       />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
-        {conversation.data?.service_requests?.title ? (
-          <Muted style={{ paddingHorizontal: space.lg, paddingTop: space.sm }}>Re: {conversation.data.service_requests.title}</Muted>
-        ) : null}
         {messages.isPending ? (
           <Loading />
         ) : (
@@ -110,6 +107,12 @@ export function Thread({ id, side }: { id: string; side: 'customer' | 'garage' }
             data={messages.data ?? []}
             keyExtractor={(m) => m.id}
             contentContainerStyle={{ padding: space.lg }}
+            contentInsetAdjustmentBehavior="automatic"
+            ListHeaderComponent={
+              conversation.data?.service_requests?.title ? (
+                <Muted style={{ paddingBottom: space.sm }}>Re: {conversation.data.service_requests.title}</Muted>
+              ) : undefined
+            }
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
             ListEmptyComponent={
               <Muted>{side === 'garage' ? 'No messages yet.' : 'Say hello — ask the garage a question about their quote.'}</Muted>

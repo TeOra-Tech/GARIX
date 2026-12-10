@@ -26,3 +26,19 @@ export function SiteHeader() {
     </header>
   );
 }
+
+/** Slim header for log in / sign up: the logo and a way back home, no auth buttons. */
+export function AuthHeader() {
+  return (
+    <header className="border-b border-line bg-white">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3" aria-label="Main">
+        <Link href="/" aria-label="Garix home" className="flex items-center">
+          <Image src="/logo-horizontal.png" alt="Garix" width={150} height={37} priority className="h-9 w-auto" />
+        </Link>
+        <Link href="/" className="text-sm font-medium text-navy transition hover:text-navy-soft">
+          <span aria-hidden>←</span> Back to home
+        </Link>
+      </nav>
+    </header>
+  );
+}

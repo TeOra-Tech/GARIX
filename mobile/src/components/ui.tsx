@@ -31,7 +31,9 @@ export function Screen({
   return (
     <SafeAreaView style={styles.screen} edges={edges}>
       {scroll ? (
-        <ScrollView contentContainerStyle={styles.screenBody} keyboardShouldPersistTaps="handled">
+        // "automatic": on iOS 26 pages extend under the glass navigation bar, so let iOS inset the
+        // content by however much the bar covers it (nothing where it doesn't).
+        <ScrollView contentContainerStyle={styles.screenBody} keyboardShouldPersistTaps="handled" contentInsetAdjustmentBehavior="automatic">
           {children}
         </ScrollView>
       ) : (
