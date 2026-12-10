@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { WEEK_DAYS, DAY_LABELS } from '@/lib/validation/garage';
 import { cn } from '@/lib/utils';
+import { ReportButton } from '@/components/reports/report-button';
 
 export async function generateMetadata({
   params,
@@ -231,9 +232,12 @@ export default async function GarageProfilePage({
                   {r.garage_response}
                 </p>
               )}
-              <p className="mt-3 text-xs text-paper/70">
-                {new Date(r.created_at).toLocaleDateString('en-IE', { month: 'long', year: 'numeric' })}
-              </p>
+              <div className="mt-3 flex flex-wrap items-start justify-between gap-2">
+                <p className="text-xs text-paper/70">
+                  {new Date(r.created_at).toLocaleDateString('en-IE', { month: 'long', year: 'numeric' })}
+                </p>
+                <ReportButton entityType="review" entityId={r.id} className="text-right" />
+              </div>
             </li>
           ))}
         </ul>
@@ -245,6 +249,8 @@ export default async function GarageProfilePage({
           Post a repair request
         </Link>
       </div>
+
+      <ReportButton entityType="garage" entityId={garage.id} className="mt-10 border-t border-ink-line pt-4" />
     </main>
   );
 }

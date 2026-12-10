@@ -270,6 +270,7 @@ export function notificationRoute(n: AppNotification): string | null {
     case 'new_message':
       return data.conversation_id ? `/messages/${data.conversation_id}` : '/messages';
     default:
+      if (data.kind === 'request_expired') return data.request_id ? `/requests/${data.request_id}` : '/requests';
       return data.kind === 'vehicle_reminder' ? '/vehicles' : null;
   }
 }
@@ -293,7 +294,7 @@ export function garageNotificationRoute(n: AppNotification): string | null {
     case 'garage_approved':
       return '/garage/account';
     default:
-      return null;
+      return data.kind === 'quote_expired' ? '/garage/quotes' : null;
   }
 }
 

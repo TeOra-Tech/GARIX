@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { AuthHeader, SiteHeader } from './site-header';
+import { HelpWidget } from '@/components/help/help-widget';
 
 // Areas with their own header/navigation chrome — no marketing header there.
 const HIDE_PREFIXES = ['/dashboard', '/admin'];
@@ -10,6 +11,11 @@ const HIDE_PREFIXES = ['/dashboard', '/admin'];
 export function SiteChrome() {
   const pathname = usePathname();
   if (HIDE_PREFIXES.some((p) => pathname.startsWith(p))) return null;
-  if (pathname.startsWith('/auth')) return <AuthHeader />;
-  return <SiteHeader />;
+  // Help is on the public pages (and log in / sign up) for now; dashboards come later.
+  return (
+    <>
+      {pathname.startsWith('/auth') ? <AuthHeader /> : <SiteHeader />}
+      <HelpWidget />
+    </>
+  );
 }

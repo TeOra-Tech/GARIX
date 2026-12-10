@@ -93,7 +93,8 @@ export function notificationHref(n: Notification): string {
     case 'new_service_request':
       return '/dashboard/garage/requests';
     default:
-      return '/dashboard';
+      // General notices (reminders, closed requests, expired quotes) carry their own link.
+      return typeof data.link === 'string' && data.link.startsWith('/dashboard') ? data.link : '/dashboard';
   }
 }
 

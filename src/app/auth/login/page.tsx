@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { emailSchema, otpSchema } from '@/lib/validation/auth';
 import { roleHome, safeNext } from '@/lib/auth/roles';
-import { OAuthButtons } from '@/components/auth/oauth-buttons';
+import { OAUTH_ENABLED, OAuthButtons } from '@/components/auth/oauth-buttons';
 import { Field, inputCls } from '@/components/auth/field';
 
 function LoginForm() {
@@ -140,13 +140,17 @@ function LoginForm() {
         </form>
       )}
 
-      <div className="my-8 flex items-center gap-4 text-xs uppercase tracking-widest text-paper/70">
-        <span className="h-px flex-1 bg-ink-line" aria-hidden />
-        or
-        <span className="h-px flex-1 bg-ink-line" aria-hidden />
-      </div>
+      {OAUTH_ENABLED && (
+        <>
+          <div className="my-8 flex items-center gap-4 text-xs uppercase tracking-widest text-paper/70">
+            <span className="h-px flex-1 bg-ink-line" aria-hidden />
+            or
+            <span className="h-px flex-1 bg-ink-line" aria-hidden />
+          </div>
 
-      <OAuthButtons next={next} />
+          <OAuthButtons next={next} />
+        </>
+      )}
 
       <p className="mt-8 text-sm text-paper/70">
         New to Garix?{' '}

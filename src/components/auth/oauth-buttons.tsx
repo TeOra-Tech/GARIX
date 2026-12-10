@@ -5,6 +5,12 @@ import { createClient } from '@/lib/supabase/client';
 
 type Provider = 'google' | 'apple';
 
+/**
+ * Google / Apple sign-in only shows once the providers are configured in Supabase Auth.
+ * Set NEXT_PUBLIC_OAUTH_ENABLED=true (Netlify + .env.local) to turn the buttons on.
+ */
+export const OAUTH_ENABLED = process.env.NEXT_PUBLIC_OAUTH_ENABLED === 'true';
+
 export function OAuthButtons({ next }: { next?: string | null }) {
   const [pending, setPending] = useState<Provider | null>(null);
   const [error, setError] = useState<string | null>(null);
