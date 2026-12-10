@@ -1702,6 +1702,140 @@ export type Database = {
           },
         ]
       }
+      help_articles: {
+        Row: {
+          answer: string
+          created_at: string
+          id: string
+          keywords: string
+          link_href: string | null
+          published: boolean
+          question: string
+          ref: string
+          section_order: number
+          section_title: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          answer: string
+          created_at?: string
+          id?: string
+          keywords?: string
+          link_href?: string | null
+          published?: boolean
+          question: string
+          ref: string
+          section_order: number
+          section_title: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          answer?: string
+          created_at?: string
+          id?: string
+          keywords?: string
+          link_href?: string | null
+          published?: boolean
+          question?: string
+          ref?: string
+          section_order?: number
+          section_title?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      help_contact_requests: {
+        Row: {
+          context: Json
+          created_at: string
+          email: string
+          email_sent: boolean
+          handled: boolean
+          id: string
+          ip_hash: string | null
+          message: string
+          name: string
+          page: string | null
+          user_id: string | null
+        }
+        Insert: {
+          context?: Json
+          created_at?: string
+          email: string
+          email_sent?: boolean
+          handled?: boolean
+          id?: string
+          ip_hash?: string | null
+          message: string
+          name: string
+          page?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          context?: Json
+          created_at?: string
+          email?: string
+          email_sent?: boolean
+          handled?: boolean
+          id?: string
+          ip_hash?: string | null
+          message?: string
+          name?: string
+          page?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      help_feedback: {
+        Row: {
+          article_id: string
+          created_at: string
+          helpful: boolean
+          id: string
+        }
+        Insert: {
+          article_id: string
+          created_at?: string
+          helpful: boolean
+          id?: string
+        }
+        Update: {
+          article_id?: string
+          created_at?: string
+          helpful?: boolean
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "help_feedback_article_id_fkey"
+            columns: ["article_id"]
+            isOneToOne: false
+            referencedRelation: "help_articles"
+            referencedColumns: ["id"]
+          }
+        ]
+      }
+      help_missed_searches: {
+        Row: {
+          created_at: string
+          id: string
+          query: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          query: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          query?: string
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           attachment_path: string | null
@@ -2277,6 +2411,9 @@ export type Database = {
       }
       reports: {
         Row: {
+          category: string
+          handled_at: string | null
+          resolution_note: string | null
           created_at: string
           entity_id: string
           entity_type: string
@@ -2287,6 +2424,9 @@ export type Database = {
           status: string
         }
         Insert: {
+          category?: string
+          handled_at?: string | null
+          resolution_note?: string | null
           created_at?: string
           entity_id: string
           entity_type: string
@@ -2297,6 +2437,9 @@ export type Database = {
           status?: string
         }
         Update: {
+          category?: string
+          handled_at?: string | null
+          resolution_note?: string | null
           created_at?: string
           entity_id?: string
           entity_type?: string
