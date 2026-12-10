@@ -60,7 +60,7 @@ export default function GarageRegister() {
       onSuccess: async () => {
         Alert.alert(
           'Garage registered',
-          'Thanks! Our team will verify your details, usually within 2 working days. You can set your opening hours, photos and certifications on garix.ie.',
+          'Thanks! Our team will verify your details, usually within 3 working days. You can set your opening hours, photos and certifications on garix.ie.',
         );
         // The garage owner role switches the app to the garage side (root navigator).
         await refreshProfile();
