@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
@@ -8,6 +8,7 @@ import { emailSchema, otpSchema } from '@/lib/validation/auth';
 import { roleHome, safeNext } from '@/lib/auth/roles';
 import { OAUTH_ENABLED, OAuthButtons } from '@/components/auth/oauth-buttons';
 import { Field, inputCls } from '@/components/auth/field';
+import { CAPTCHA_ENABLED, Turnstile, type TurnstileHandle } from '@/components/auth/turnstile';
 
 function LoginForm() {
   const searchParams = useSearchParams();
@@ -19,6 +20,8 @@ function LoginForm() {
   const [code, setCode] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captcha = useRef<TurnstileHandle>(null);
 
   async function requestCode(e: React.FormEvent) {
     e.preventDefault();
@@ -28,13 +31,18 @@ function LoginForm() {
       setError(parsed.error.issues[0].message);
       return;
     }
+    if (CAPTCHA_ENABLED && !captchaToken) {
+      setError('Please wait for the security check to finish, then try again.');
+      return;
+    }
     setPending(true);
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOtp({
       email: parsed.data,
-      options: { shouldCreateUser: false },
+      options: { shouldCreateUser: false, captchaToken: captchaToken ?? undefined },
     });
     setPending(false);
+    captcha.current?.reset(); // tokens are single-use
     if (error) {
       setError(
         /signups not allowed/i.test(error.message)
@@ -108,6 +116,7 @@ function LoginForm() {
               placeholder="you@example.ie"
             />
           </Field>
+          <Turnstile ref={captcha} onToken={setCaptchaToken} />
           <button type="submit" className="btn-primary w-full" disabled={pending}>
             {pending ? 'Sending code…' : 'Email me a code'}
           </button>

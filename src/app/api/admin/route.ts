@@ -72,6 +72,10 @@ export async function POST(request: Request) {
     .eq('id', user.id)
     .single();
   if (profile?.role !== 'admin') return NextResponse.json({ error: 'FORBIDDEN' }, { status: 403 });
+  // Admin actions need a two-factor session (aal2), like is_admin() in the database (00037).
+  // The token was just verified by getUser(), so reading its claims is safe.
+  const claims = JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString('utf8') || '{}') as { aal?: string };
+  if (claims.aal !== 'aal2') return NextResponse.json({ error: 'MFA_REQUIRED' }, { status: 403 });
 
   const parsed = actionSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {

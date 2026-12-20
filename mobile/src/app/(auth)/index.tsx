@@ -5,6 +5,7 @@ import { emailSchema, otpSchema } from '@/shared/validation/auth';
 import { supabase } from '@/lib/supabase';
 import { Body, Button, ErrorText, H1, Muted, Screen, TextField } from '@/components/ui';
 import { colors, fonts } from '@/lib/theme';
+import { CAPTCHA_ENABLED, Captcha } from '@/components/captcha';
 
 // App Store / Google Play reviewers cannot receive our emailed codes, so one designated review
 // account signs in with a password instead. Every other account keeps one-time codes.
@@ -18,6 +19,10 @@ export default function SignIn() {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
+  const freshCaptcha = () => { setCaptchaToken(null); setCaptchaKey((k) => k + 1); }; // tokens are single-use
+  const needsCaptcha = () => CAPTCHA_ENABLED && !captchaToken;
 
   async function sendCode() {
     setError(null);
@@ -27,9 +32,14 @@ export default function SignIn() {
       setEmail(parsed.data);
       return setStep('password');
     }
+    if (needsCaptcha()) return setError('Please wait for the security check to finish, then try again.');
     setPending(true);
-    const { error: err } = await supabase.auth.signInWithOtp({ email: parsed.data, options: { shouldCreateUser: false } });
+    const { error: err } = await supabase.auth.signInWithOtp({
+      email: parsed.data,
+      options: { shouldCreateUser: false, captchaToken: captchaToken ?? undefined },
+    });
     setPending(false);
+    freshCaptcha();
     if (err) return setError('We couldn’t find an account with that email, or sent too many codes. Check it, or create an account.');
     setEmail(parsed.data);
     setStep('code');
@@ -48,9 +58,11 @@ export default function SignIn() {
 
   async function signInWithPassword() {
     setError(null);
+    if (needsCaptcha()) return setError('Please wait for the security check to finish, then try again.');
     setPending(true);
-    const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+    const { error: err } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken: captchaToken ?? undefined } });
     setPending(false);
+    freshCaptcha();
     if (err) setError('That password is not right.');
   }
 
@@ -74,6 +86,7 @@ export default function SignIn() {
             returnKeyType="send"
             onSubmitEditing={sendCode}
           />
+          <Captcha onToken={setCaptchaToken} resetKey={captchaKey} />
           <ErrorText>{error}</ErrorText>
           <Button title="Send code" onPress={sendCode} loading={pending} />
           <View style={{ alignItems: 'center', gap: 4, marginTop: 8 }}>
@@ -88,6 +101,7 @@ export default function SignIn() {
           <Body>Enter the password for {email}.</Body>
           <TextField label="Password" value={password} onChangeText={setPassword} secureTextEntry autoCapitalize="none"
             textContentType="password" returnKeyType="done" onSubmitEditing={signInWithPassword} />
+          <Captcha onToken={setCaptchaToken} resetKey={captchaKey} />
           <ErrorText>{error}</ErrorText>
           <Button title="Log in" onPress={signInWithPassword} loading={pending} />
           <Button title="Use a different email" variant="secondary" onPress={() => { setStep('email'); setPassword(''); setError(null); }} />

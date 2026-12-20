@@ -1,12 +1,13 @@
 'use client';
 
-import { Suspense, useState } from 'react';
+import { Suspense, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { registerSchema, otpSchema, IRISH_COUNTIES, type RegisterData } from '@/lib/validation/auth';
 import { OAUTH_ENABLED, OAuthButtons } from '@/components/auth/oauth-buttons';
 import { Field, inputCls } from '@/components/auth/field';
+import { CAPTCHA_ENABLED, Turnstile, type TurnstileHandle } from '@/components/auth/turnstile';
 
 type FormState = {
   fullName: string;
@@ -34,6 +35,8 @@ function RegisterForm() {
   const [step, setStep] = useState<'details' | 'code'>('details');
   const [code, setCode] = useState('');
   const [pending, setPending] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captcha = useRef<TurnstileHandle>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -68,11 +71,16 @@ function RegisterForm() {
       return;
     }
     setErrors({});
+    if (CAPTCHA_ENABLED && !captchaToken) {
+      setFormError('Please wait for the security check to finish, then try again.');
+      return;
+    }
     setPending(true);
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithOtp({
       email: parsed.data.email,
       options: {
+        captchaToken: captchaToken ?? undefined,
         shouldCreateUser: true,
         data: {
           full_name: parsed.data.fullName,
@@ -82,6 +90,7 @@ function RegisterForm() {
       },
     });
     setPending(false);
+    captcha.current?.reset(); // tokens are single-use
     if (error) {
       setFormError('Could not send the verification code. Wait a moment and try again.');
       return;
@@ -230,6 +239,7 @@ function RegisterForm() {
                 </label>
               </div>
 
+              <Turnstile ref={captcha} onToken={setCaptchaToken} />
               {formError && <p role="alert" className="text-sm text-danger">{formError}</p>}
 
               <button type="submit" className="btn-primary w-full" disabled={pending}>

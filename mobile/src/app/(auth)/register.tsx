@@ -4,6 +4,7 @@ import { registerSchema, otpSchema, IRISH_COUNTIES, type RegisterData } from '@/
 import { supabase } from '@/lib/supabase';
 import { Body, Button, Checkbox, ChoiceList, ErrorText, H2, Muted, Screen, SelectField, TextField } from '@/components/ui';
 import { colors, fonts } from '@/lib/theme';
+import { CAPTCHA_ENABLED, Captcha } from '@/components/captcha';
 
 type Form = {
   fullName: string; email: string; mobile: string;
@@ -21,6 +22,8 @@ export default function Register() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaKey, setCaptchaKey] = useState(0);
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const isFleet = accountType === 'fleet';
   const isGarage = accountType === 'garage';
@@ -46,10 +49,12 @@ export default function Register() {
       return;
     }
     setErrors({});
+    if (CAPTCHA_ENABLED && !captchaToken) return setFormError('Please wait for the security check to finish, then try again.');
     setPending(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: parsed.data.email,
       options: {
+        captchaToken: captchaToken ?? undefined,
         shouldCreateUser: true,
         // Garages sign up as customers; registering the garage (next screen) makes them garage owners.
         data: {
@@ -61,6 +66,8 @@ export default function Register() {
       },
     });
     setPending(false);
+    setCaptchaToken(null);
+    setCaptchaKey((k) => k + 1); // tokens are single-use
     if (error) return setFormError('Could not send the verification code. Wait a moment and try again.');
     setValidated(parsed.data);
   }
@@ -147,6 +154,7 @@ export default function Register() {
       <Checkbox label="Send me Garix news and offers (optional)" checked={form.marketingOptIn} onChange={(v) => set('marketingOptIn', v)} />
       {isFleet && <Muted>You’ll set up business billing after creating your account.</Muted>}
       {isGarage && <Muted>These are your own details. You’ll add your garage’s details next.</Muted>}
+      <Captcha onToken={setCaptchaToken} resetKey={captchaKey} />
       <ErrorText>{formError}</ErrorText>
       <View style={{ marginTop: 4 }}>
         <Button title="Send verification code" onPress={submitDetails} loading={pending} />

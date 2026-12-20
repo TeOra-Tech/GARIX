@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { getSessionProfile } from '@/lib/auth/server';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import { AdminNav } from '@/components/admin/nav';
+import { AdminMfaGate } from '@/components/admin/mfa-gate';
 
 export const metadata = { title: 'Admin' };
 
@@ -28,7 +29,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
         <AdminNav />
       </header>
-      {children}
+      <AdminMfaGate>{children}</AdminMfaGate>
     </div>
   );
 }
