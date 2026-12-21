@@ -23,6 +23,7 @@ export default function GarageLayout() {
         <Stack.Screen name="requests/[id]" options={{ title: 'Request' }} />
         <Stack.Screen name="messages/[id]" options={{ title: 'Messages' }} />
         <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+        <Stack.Screen name="register" options={{ title: 'Register another garage' }} />
       </Stack>
     </GarageProvider>
   );

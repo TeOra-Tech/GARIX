@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Linking, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
+import { router } from 'expo-router';
 import { useGarage } from '@/lib/garage-context';
 import { LEDGER_LABELS, isProSubscription, useCreditLedger, useGarageSubscription, usePlansEnabled, useWallet } from '@/lib/garage';
 import { supabase } from '@/lib/supabase';
@@ -27,7 +28,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 export default function GarageAccount() {
-  const { garage } = useGarage();
+  const { garage, garages, selectGarage } = useGarage();
   const wallet = useWallet(garage?.id);
   const plansEnabled = usePlansEnabled().data ?? false;
   const sub = useGarageSubscription(garage?.id);
@@ -55,6 +56,32 @@ export default function GarageAccount() {
           <Muted>Edit your services, opening hours and photos on garix.ie.</Muted>
         </Card>
       )}
+
+      <Card>
+        <H2>Your garages</H2>
+        {garages.length > 1 && <Muted>Tap a garage to work in it. Quotes, jobs, messages and credits follow the garage you choose.</Muted>}
+        {garages.map((g) => {
+          const current = g.id === garage?.id;
+          return (
+            <Pressable
+              key={g.id}
+              accessibilityRole="button"
+              accessibilityState={{ selected: current }}
+              accessibilityLabel={`${g.name}, ${STATUS_LABEL[g.status] ?? g.status}${current ? ', current garage' : ''}`}
+              disabled={current}
+              onPress={() => {
+                selectGarage(g.id);
+                router.navigate('/garage');
+              }}
+              style={{ padding: 12, borderRadius: 12, borderWidth: current ? 2 : 1, borderColor: current ? colors.navy : colors.line, gap: 2 }}
+            >
+              <Body style={{ fontFamily: fonts.semibold }}>{g.name}</Body>
+              <Muted style={{ fontSize: 13 }}>{STATUS_LABEL[g.status] ?? g.status}{current ? ' · Current' : ''}</Muted>
+            </Pressable>
+          );
+        })}
+        <Button title="Register another garage" variant="secondary" onPress={() => router.push('/garage/register')} />
+      </Card>
 
       {garage && (
         <Card>
