@@ -2,8 +2,8 @@ node_modules/
 .claude/settings.local.json
 .next/
 out/
-.env
-.env.local
+.env*
+!.env.example
 .netlify/
 coverage/
 playwright-report/
