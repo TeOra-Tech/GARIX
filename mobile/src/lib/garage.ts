@@ -249,6 +249,9 @@ export function submitErrorMessage(error: unknown, cost: number): string {
     if (error.code.includes('QUOTE_DAILY_LIMIT')) return 'You’ve reached the Basic plan’s limit of 3 quotes today. Try again tomorrow.';
     if (error.code === 'REQUEST_NOT_OPEN') return 'This request is no longer open for quotes.';
     if (error.code === 'GARAGE_NOT_ACTIVE') return 'Your garage must be verified before you can quote.';
+    if (error.code === 'ALREADY_QUOTED') return 'You have already quoted on this request.';
+    if (error.code === 'OWN_REQUEST') return 'You can’t quote on your own request.';
+    if (error.code === 'INVALID_INPUT') return 'Check the quote details and try again.';
     if (error.status === 409) return 'You have already quoted on this request.';
   }
   return 'Could not send the quote. Try again.';

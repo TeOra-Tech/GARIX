@@ -204,6 +204,12 @@ export function submitErrorMessage(error: unknown, cost: number): string {
         return 'This request is no longer open for quotes.';
       case 'GARAGE_NOT_ACTIVE':
         return 'Your garage must be verified before you can quote.';
+      case 'ALREADY_QUOTED':
+        return 'You have already quoted on this request.';
+      case 'OWN_REQUEST':
+        return 'You can’t quote on your own request.';
+      case 'INVALID_INPUT':
+        return 'Check the quote details and try again.';
       default:
         if (error.status === 409) return 'You have already quoted on this request.';
     }
