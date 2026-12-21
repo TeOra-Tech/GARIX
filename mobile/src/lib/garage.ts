@@ -188,7 +188,7 @@ export function useGarageQuotes(garageId: string | undefined) {
     queryFn: async (): Promise<GarageQuote[]> => {
       const { data, error } = await supabase
         .from('quotes')
-        .select('*, service_requests(title, status, completed_at, location_town, location_county)')
+        .select('*, service_requests!quotes_request_id_fkey(title, status, completed_at, location_town, location_county)')
         .eq('garage_id', garageId!)
         .order('created_at', { ascending: false });
       if (error) throw error;
