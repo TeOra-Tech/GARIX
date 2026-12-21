@@ -85,7 +85,7 @@ export default function ThreadPage() {
   }
 
   return (
-    <main className="mx-auto flex h-[calc(100vh-4.25rem)] max-w-3xl flex-col px-4 py-6">
+    <main data-fill-viewport className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-4 py-6">
       <header className="border-b border-ink-line pb-4">
         <Link href="/dashboard/messages" className="text-sm text-paper/70 hover:text-volt-bright">
           &larr; Messages
@@ -106,7 +106,7 @@ export default function ThreadPage() {
         </div>
       </header>
 
-      <div className="flex-1 space-y-3 overflow-y-auto py-6">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto py-6">
         {messages.isPending && <p className="text-paper/70">Loading…</p>}
         {messages.data?.length === 0 && (
           <p className="text-center text-sm text-paper/70">No messages yet — say hello.</p>
