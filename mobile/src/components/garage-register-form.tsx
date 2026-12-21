@@ -53,10 +53,10 @@ export function GarageRegisterForm({ onRegistered }: { onRegistered: (garageId: 
     }
     setErrors({});
     setLocating(true);
-    const point = await geocodeAddress({ line1: f.line1, town: f.town, county: f.county, eircode: f.eircode });
+    const point = await geocodeAddress({ line1: f.line1, line2: f.line2, town: f.town, county: f.county, eircode: f.eircode });
     setLocating(false);
-    if (!point) return setFormError('We couldn’t find that address on the map. Check the town and county, then try again.');
-    const parsed = registerGarageSchema.safeParse({ ...input, ...point });
+    if (!point) return setFormError('Choose your county so we can place your garage on the map.');
+    const parsed = registerGarageSchema.safeParse({ ...input, lat: point.lat, lng: point.lng });
     if (!parsed.success) return setFormError('We couldn’t place that address in Ireland. Check it and try again.');
 
     register.mutate(parsed.data, {

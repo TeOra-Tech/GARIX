@@ -2,6 +2,7 @@
 // garages row (status pending_verification by default) → primary location → services.
 // The handle_new_garage trigger (00019) promotes the owner's profile to garage_owner.
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { pinAddress, type AddressForPin } from '@/shared/geocode';
 import { currentUserId, supabase } from './supabase';
 import { slugCandidates } from '@/shared/slug';
 import type { GarageData } from '@/shared/validation/garage';
@@ -15,27 +16,9 @@ export const DEFAULT_OPENING_HOURS = {
   fri: { open: '09:00', close: '18:00' },
 };
 
-/** Address → map point via OpenStreetMap: full address, then Eircode, then the town. */
-export async function geocodeAddress(a: { line1: string; town: string; county: string; eircode?: string }): Promise<{ lat: number; lng: number } | null> {
-  const queries = [
-    `${a.line1}, ${a.town}, Co. ${a.county}, Ireland`,
-    ...(a.eircode ? [`${a.eircode}, Ireland`] : []),
-    `${a.town}, Co. ${a.county}, Ireland`,
-  ];
-  for (const q of queries) {
-    try {
-      const params = new URLSearchParams({ q, format: 'jsonv2', countrycodes: 'ie', limit: '1' });
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
-        headers: { Accept: 'application/json', 'User-Agent': 'GarixApp/1.0 (support@garix.ie)' },
-      });
-      if (!res.ok) continue;
-      const [hit] = (await res.json()) as { lat: string; lon: string }[];
-      if (hit) return { lat: Number(hit.lat), lng: Number(hit.lon) };
-    } catch {
-      // try the next, less precise query
-    }
-  }
-  return null;
+/** Address → map point (shared with the website): searches, then falls back to the county centre. */
+export function geocodeAddress(a: AddressForPin) {
+  return pinAddress(a, { 'User-Agent': 'GarixApp/1.0 (support@garix.ie)' });
 }
 
 export function useRegisterGarage() {
