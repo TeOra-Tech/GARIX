@@ -23,6 +23,7 @@ const files = {
   'lib/credits.ts': 'credits.ts',
   'lib/validation/garage.ts': 'validation/garage.ts',
   'lib/garages/slug.ts': 'slug.ts',
+  'lib/geo/geocode.ts': 'geocode.ts',
 };
 
 // Web '@/...' imports that the copied files use, rewritten relative to src/shared.

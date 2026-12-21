@@ -5,6 +5,7 @@ import { useRepairCategories } from '@/lib/requests/queries';
 import { garageSchema, registerGarageSchema, WEEK_DAYS, DAY_LABELS, type GarageData, type WeekDay } from '@/lib/validation/garage';
 import { IRISH_COUNTIES } from '@/lib/validation/auth';
 import { searchPlaces, type PlaceResult } from '@/lib/geo/osm';
+import { pinAddress, type PinPrecision } from '@/lib/geo/geocode';
 import type { GarageWithRelations } from '@/lib/garages/queries';
 import { Field, inputCls } from '@/components/auth/field';
 import { cn } from '@/lib/utils';
@@ -79,6 +80,15 @@ function fromGarage(g?: GarageWithRelations): FormState {
   };
 }
 
+const PIN_NOTES: Record<PinPrecision | 'picked', string> = {
+  picked: 'Pinned at the place you chose.',
+  address: 'Pinned from your address.',
+  eircode: 'Pinned from your Eircode.',
+  area: 'Pinned from your area — search above to place it exactly.',
+  town: 'Pinned at the centre of your town — search above to place it exactly.',
+  county: 'We couldn’t find your premises, so the pin is at the centre of your county. Search above to place it exactly, or our team will set it when verifying.',
+};
+
 export function GarageForm({
   initial,
   requirePoint = false,
@@ -101,6 +111,8 @@ export function GarageForm({
   const [placeQuery, setPlaceQuery] = useState('');
   const [places, setPlaces] = useState<PlaceResult[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [locating, setLocating] = useState(false);
+  const [pinNote, setPinNote] = useState<PinPrecision | 'picked' | null>(null);
 
   const categories = useRepairCategories();
 
@@ -131,6 +143,7 @@ export function GarageForm({
     }));
     setPlaces(null);
     setPlaceQuery(p.label);
+    setPinNote('picked');
   }
 
   function toggleService(id: string) {
@@ -142,8 +155,21 @@ export function GarageForm({
     }));
   }
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
+    // No pin yet: place one from the address (falls back to the county centre), so
+    // registration is never blocked by the map search.
+    let point = { lat: form.lat, lng: form.lng };
+    if (requirePoint && point.lat == null && form.county) {
+      setLocating(true);
+      const pin = await pinAddress({ line1: form.line1, line2: form.line2, town: form.town, county: form.county, eircode: form.eircode });
+      setLocating(false);
+      if (pin) {
+        point = { lat: pin.lat, lng: pin.lng };
+        setForm((f) => ({ ...f, lat: pin.lat, lng: pin.lng }));
+        setPinNote(pin.precision);
+      }
+    }
     const openingHours = Object.fromEntries(
       WEEK_DAYS.filter((d) => hours[d].enabled).map((d) => [d, { open: hours[d].open, close: hours[d].close }]),
     );
@@ -166,8 +192,8 @@ export function GarageForm({
         county: form.county,
         eircode: form.eircode,
       },
-      lat: form.lat,
-      lng: form.lng,
+      lat: point.lat,
+      lng: point.lng,
       serviceCategoryIds: form.serviceCategoryIds,
     });
     if (!parsed.success) {
@@ -267,23 +293,25 @@ export function GarageForm({
               onChange={(e) => set('eircode', e.target.value)} placeholder="W91 X2F3" />
           </Field>
         </div>
-        <Field label="Pin your premises (search OpenStreetMap)" htmlFor="gplace" error={errors['lat']}>
+        <Field label="Map pin (optional)" htmlFor="gplace" error={errors['lat']}>
           <div className="flex gap-2">
             <input id="gplace" className={inputCls} value={placeQuery}
               onChange={(e) => setPlaceQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); runPlaceSearch(); } }}
-              placeholder="Leave empty to search using the address above" />
+              placeholder="Search for your premises to place the pin exactly" />
             <button type="button" className="btn-ghost shrink-0 !px-4" onClick={runPlaceSearch} disabled={searching}>
               {searching ? '…' : 'Search'}
             </button>
           </div>
         </Field>
         {form.lat != null ? (
-          <p className="text-sm text-paper/70">
-            Pinned at {form.lat.toFixed(4)}, {form.lng?.toFixed(4)}
-          </p>
+          <p className="text-sm text-paper/70">{PIN_NOTES[pinNote ?? 'picked']}</p>
+        ) : initial ? (
+          <p className="text-sm text-paper/70">Keeping your current pin — search to move it.</p>
         ) : (
-          initial && <p className="text-sm text-paper/70">Keeping your current pin — search to move it.</p>
+          <p className="text-sm text-paper/70">
+            Leave this and we’ll place the pin from your address when you submit.
+          </p>
         )}
         {places && (
           <ul className="divide-y divide-ink-line rounded-lg border border-ink-line bg-ink-soft">
@@ -354,8 +382,8 @@ export function GarageForm({
 
       {serverError && <p role="alert" className="text-sm text-danger">{serverError}</p>}
 
-      <button type="submit" className="btn-primary" disabled={pending}>
-        {pending ? 'Saving…' : submitLabel}
+      <button type="submit" className="btn-primary" disabled={pending || locating}>
+        {locating ? 'Finding your premises…' : pending ? 'Saving…' : submitLabel}
       </button>
     </form>
   );
