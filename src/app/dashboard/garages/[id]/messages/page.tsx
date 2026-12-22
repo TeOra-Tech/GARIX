@@ -43,7 +43,7 @@ export default function GarageMessagesPage() {
             return (
               <li key={c.id}>
                 <Link
-                  href={`/dashboard/messages/${c.id}`}
+                  href={`/dashboard/garages/${id}/messages/${c.id}`}
                   className="flex items-center gap-4 p-5 transition hover:bg-volt/5"
                 >
                   <div
