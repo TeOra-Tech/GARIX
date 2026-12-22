@@ -1,10 +1,10 @@
 import { useState } from 'react';
+import { signOut } from '@/lib/push';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useGarage } from '@/lib/garage-context';
 import { LEDGER_LABELS, isProSubscription, useCreditLedger, useGarageSubscription, usePlansEnabled, useWallet } from '@/lib/garage';
-import { supabase } from '@/lib/supabase';
 import { Body, Button, Card, H2, Loading, Muted, Pill, Screen } from '@/components/ui';
 import { NotificationSettings } from '@/components/notification-settings';
 import { DeleteAccountCard, HelpLinks, ProfileCard } from '@/components/account-sections';
@@ -145,9 +145,9 @@ export default function GarageAccount() {
       )}
 
       <ProfileCard />
-      <NotificationSettings />
+      <NotificationSettings garage />
       <HelpLinks />
-      <Button title="Sign out" variant="secondary" onPress={() => supabase.auth.signOut()} />
+      <Button title="Sign out" variant="secondary" onPress={() => signOut()} />
       <DeleteAccountCard jobsRoute="/garage/quotes" />
     </Screen>
   );

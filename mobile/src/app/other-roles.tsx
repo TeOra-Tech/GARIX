@@ -1,6 +1,6 @@
 import { Linking } from 'react-native';
+import { signOut } from '@/lib/push';
 import { useAuth } from '@/lib/auth';
-import { supabase } from '@/lib/supabase';
 import { Body, Button, H1, Muted, Screen } from '@/components/ui';
 
 /** Admins, and garage owners on an iPhone that can't use the EU purchase link (see _layout). */
@@ -16,7 +16,7 @@ export default function OtherRoles() {
           : 'The Garix admin console is only available on the web.'}
       </Body>
       <Button title="Open garix.ie" onPress={() => Linking.openURL(isGarage ? 'https://garix.ie/dashboard' : 'https://garix.ie/admin')} />
-      <Button title="Sign out" variant="secondary" onPress={() => supabase.auth.signOut()} />
+      <Button title="Sign out" variant="secondary" onPress={() => signOut()} />
       {profile?.email ? <Muted>Signed in as {profile.email}</Muted> : null}
     </Screen>
   );
