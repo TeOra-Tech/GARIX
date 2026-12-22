@@ -67,7 +67,7 @@ function SubmittedReview({ review }: { review: Review }) {
  * Post-completion block on the request screen: mark-complete when a quote is accepted,
  * the review form once the job is complete, then the submitted review.
  */
-export function ReviewSection({ requestId, garageId, status }: { requestId: string; garageId: string | null; status: string }) {
+export function ReviewSection({ requestId, garageId, status, garageDoneAt }: { requestId: string; garageId: string | null; status: string; garageDoneAt?: string | null }) {
   const review = useRequestReview(requestId, status === 'completed');
   const complete = useCompleteJob(requestId);
   const create = useCreateReview(requestId);
@@ -78,17 +78,21 @@ export function ReviewSection({ requestId, garageId, status }: { requestId: stri
 
   if (status === 'accepted') {
     return (
-      <Card>
-        <H2>Job done?</H2>
-        <Muted>Once the garage has finished, mark the job complete — then you can leave a review.</Muted>
-        <ErrorText>{complete.isError ? 'Could not mark the job complete. Try again.' : null}</ErrorText>
+      <Card style={garageDoneAt ? { borderColor: colors.gold, borderWidth: 2 } : undefined}>
+        <H2>{garageDoneAt ? 'The garage says the work is finished' : 'Job done?'}</H2>
+        <Muted>
+          {garageDoneAt
+            ? `They marked it finished on ${new Date(garageDoneAt).toLocaleDateString('en-IE', { day: 'numeric', month: 'short' })}. If you're happy the work is done, confirm it, then leave a review.`
+            : "The garage marks the work finished when it's done. If it's done already, you can confirm it now, then leave a review."}
+        </Muted>
+        <ErrorText>{complete.isError ? 'Could not confirm the job. Try again.' : null}</ErrorText>
         <Button
-          title="Mark job complete"
+          title="Confirm job complete"
           loading={complete.isPending}
           onPress={() =>
-            Alert.alert('Mark the job complete?', 'Only do this once the garage has finished the work.', [
+            Alert.alert('Confirm the job is complete?', 'Only do this once the work is done. Next, you can leave a review.', [
               { text: 'Not yet', style: 'cancel' },
-              { text: 'Mark complete', onPress: () => complete.mutate() },
+              { text: 'Confirm', onPress: () => complete.mutate() },
             ])
           }
         />

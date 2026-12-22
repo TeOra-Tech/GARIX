@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { router } from 'expo-router';
 import { useGarage } from '@/lib/garage-context';
-import { useGarageQuotes, type GarageQuote } from '@/lib/garage';
+import { useGarageQuotes, useMarkJobDone, type GarageQuote } from '@/lib/garage';
 import { formatEur } from '@/shared/vat';
-import { Body, Card, ChoiceList, ErrorText, Loading, Muted, Pill, Screen } from '@/components/ui';
+import { Body, Button, Card, ChoiceList, ErrorText, Loading, Muted, Pill, Screen } from '@/components/ui';
 import { fonts } from '@/lib/theme';
 
 type View_ = 'jobs' | 'pending' | 'closed';
@@ -14,6 +14,7 @@ const shortDate = (d: string) => new Date(d).toLocaleDateString('en-IE', { day: 
 function jobStatus(q: GarageQuote): { text: string; tone: 'success' | 'navy' | 'muted' } {
   const s = q.service_requests?.status;
   if (s === 'completed') return { text: 'Completed', tone: 'muted' };
+  if (q.service_requests?.garage_done_at) return { text: 'Awaiting confirmation', tone: 'success' };
   if (s === 'in_progress') return { text: 'In progress', tone: 'navy' };
   return { text: 'Won', tone: 'success' };
 }
@@ -22,6 +23,20 @@ export default function GarageQuotes() {
   const { garage } = useGarage();
   const quotes = useGarageQuotes(garage?.id);
   const [tab, setTab] = useState<View_>('jobs');
+  const markDone = useMarkJobDone();
+
+  function confirmDone(requestId: string) {
+    Alert.alert('Mark the work as finished?', 'The customer will be asked to confirm, then to leave a review.', [
+      { text: 'Not yet', style: 'cancel' },
+      {
+        text: 'Work finished',
+        onPress: () =>
+          markDone.mutate(requestId, {
+            onError: () => Alert.alert('Could not mark the work finished', 'Check your connection and try again.'),
+          }),
+      },
+    ]);
+  }
 
   const all = quotes.data ?? [];
   const jobs = all.filter((q) => q.status === 'accepted');
@@ -55,8 +70,10 @@ export default function GarageQuotes() {
       {shown.map((q) => {
         const pill = q.status === 'accepted' ? jobStatus(q) : q.status === 'submitted' ? { text: 'Sent', tone: 'navy' as const } : { text: q.status, tone: 'muted' as const };
         const req = q.service_requests;
+        const canMarkDone = q.status === 'accepted' && !!req && ['accepted', 'in_progress'].includes(req.status) && !req.garage_done_at;
         return (
-          <Card key={q.id} onPress={() => router.push(`/garage/requests/${q.request_id}`)} accessibilityLabel={`${req?.title ?? 'Request'}, ${pill.text}`}>
+          <View key={q.id} style={{ gap: 8 }}>
+          <Card onPress={() => router.push(`/garage/requests/${q.request_id}`)} accessibilityLabel={`${req?.title ?? 'Request'}, ${pill.text}`}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
               <Body style={{ flex: 1, fontFamily: fonts.semibold }}>{req?.title ?? 'Request'}</Body>
               <Pill text={pill.text} tone={pill.tone} />
@@ -65,9 +82,23 @@ export default function GarageQuotes() {
               {[formatEur(Number(q.grand_total ?? 0)), q.is_priority ? 'Priority' : null, req?.location_town].filter(Boolean).join(' · ')}
             </Muted>
             <Muted>
-              {q.status === 'accepted' && req?.completed_at ? `Completed ${shortDate(req.completed_at)}` : `Sent ${shortDate(q.created_at)}`}
+              {q.status === 'accepted' && req?.completed_at
+                ? `Completed ${shortDate(req.completed_at)}`
+                : q.status === 'accepted' && req?.garage_done_at
+                  ? `Marked finished ${shortDate(req.garage_done_at)} · waiting for the customer to confirm`
+                  : `Sent ${shortDate(q.created_at)}`}
             </Muted>
           </Card>
+          {canMarkDone && (
+            <Button
+              title="Work finished"
+              variant="secondary"
+              loading={markDone.isPending && markDone.variables === q.request_id}
+              accessibilityHint="Asks the customer to confirm the job is complete"
+              onPress={() => confirmDone(q.request_id)}
+            />
+          )}
+          </View>
         );
       })}
     </Screen>
