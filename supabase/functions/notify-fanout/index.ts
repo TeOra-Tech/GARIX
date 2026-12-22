@@ -74,8 +74,22 @@ async function sendPush(
 }
 
 /** Where the email's link should open. */
-function linkFor(type: string): string {
-  return type === 'new_service_request' ? '/dashboard/garage/requests' : '/dashboard';
+/** Website page the email points to: the notification's own link, else one by type. */
+function linkFor(type: string, data: Record<string, unknown>): string {
+  const link = typeof data.link === 'string' ? data.link : '';
+  if (/^\/dashboard(\/|$)/.test(link)) return link;
+  const id = (k: string) => (typeof data[k] === 'string' ? (data[k] as string) : '');
+  switch (type) {
+    case 'new_service_request':
+      return '/dashboard/garage/requests';
+    case 'new_message':
+      return id('conversation_id') ? `/dashboard/messages/${id('conversation_id')}` : '/dashboard/messages';
+    case 'new_quote':
+    case 'job_completed':
+      return id('request_id') ? `/dashboard/requests/${id('request_id')}` : '/dashboard/requests';
+    default:
+      return '/dashboard';
+  }
 }
 
 Deno.serve(async (req) => {
@@ -101,7 +115,7 @@ Deno.serve(async (req) => {
     .maybeSingle();
 
   const profile = n.user_profiles as { email: string; mobile_number: string | null; full_name: string } | null;
-  const text = `${n.body ?? n.title}\n\nOpen Garix to view: ${Deno.env.get('APP_URL') ?? 'https://garix.ie'}${linkFor(n.type)}`;
+  const text = `${n.body ?? n.title}\n\nOpen Garix to view: ${Deno.env.get('APP_URL') ?? 'https://garix.ie'}${linkFor(n.type, (n.data ?? {}) as Record<string, unknown>)}`;
 
   const fanout: Record<string, string> = {};
   fanout.email =

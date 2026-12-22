@@ -1,12 +1,47 @@
 'use client';
 
 import { useParams } from 'next/navigation';
-import { useGarageQuotes, type GarageQuote } from '@/lib/garages/portal';
+import { useMarkJobDone, useGarageQuotes, type GarageQuote } from '@/lib/garages/portal';
 import { formatEur } from '@/lib/vat';
 import { cn } from '@/lib/utils';
 
+const fmt = (d: string) =>
+  new Date(d).toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function MarkDone({ requestId, doneAt }: { requestId: string; doneAt: string | null }) {
+  const mark = useMarkJobDone();
+  if (doneAt) {
+    return (
+      <p className="mt-4 text-sm text-paper/70" role="status">
+        You marked the work finished on {fmt(doneAt)}. Waiting for the customer to confirm.
+      </p>
+    );
+  }
+  return (
+    <div className="mt-4">
+      {mark.isError && (
+        <p role="alert" className="mb-2 text-sm text-danger">Could not mark the work finished. Try again.</p>
+      )}
+      <button
+        type="button"
+        className="btn-primary !px-4 !py-2 text-sm"
+        disabled={mark.isPending}
+        onClick={() => {
+          if (window.confirm('Mark the work as finished? The customer will be asked to confirm.')) {
+            mark.mutate(requestId);
+          }
+        }}
+      >
+        {mark.isPending ? 'Saving…' : 'Work finished'}
+      </button>
+      <p className="mt-2 text-xs text-paper/60">The customer is asked to confirm, then to leave a review.</p>
+    </div>
+  );
+}
+
 function JobCard({ quote }: { quote: GarageQuote }) {
   const done = quote.service_requests?.status === 'completed';
+  const awaiting = !done && !!quote.service_requests?.garage_done_at;
   return (
     <li className="rounded-hex border border-ink-line bg-ink-soft p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -17,8 +52,8 @@ function JobCard({ quote }: { quote: GarageQuote }) {
               quote.service_requests?.location_town &&
                 `${quote.service_requests.location_town}, Co. ${quote.service_requests.location_county}`,
               done && quote.service_requests?.completed_at
-                ? `Completed ${new Date(quote.service_requests.completed_at).toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' })}`
-                : `Won ${new Date(quote.updated_at).toLocaleDateString('en-IE', { day: 'numeric', month: 'short', year: 'numeric' })}`,
+                ? `Completed ${fmt(quote.service_requests.completed_at)}`
+                : `Won ${fmt(quote.updated_at)}`,
             ]
               .filter(Boolean)
               .join(' · ')}
@@ -27,10 +62,12 @@ function JobCard({ quote }: { quote: GarageQuote }) {
         <span
           className={cn(
             'rounded-full border px-2.5 py-0.5 text-xs font-semibold',
-            done ? 'border-success/50 bg-success/10 text-success' : 'border-info/50 bg-info/10 text-info',
+            done || awaiting
+              ? 'border-success/50 bg-success/10 text-success'
+              : 'border-info/50 bg-info/10 text-info',
           )}
         >
-          {done ? 'Job done' : (quote.service_requests?.status ?? 'accepted').replace(/_/g, ' ')}
+          {done ? 'Job done' : awaiting ? 'Awaiting confirmation' : (quote.service_requests?.status ?? 'accepted').replace(/_/g, ' ')}
         </span>
       </div>
       <p className="mt-3 font-mono text-sm">
@@ -38,6 +75,9 @@ function JobCard({ quote }: { quote: GarageQuote }) {
         <span className="font-semibold">{formatEur(Number(quote.grand_total))}</span>
         <span className="text-paper/70"> incl. VAT</span>
       </p>
+      {!done && quote.service_requests && ['accepted', 'in_progress'].includes(quote.service_requests.status) && (
+        <MarkDone requestId={quote.request_id} doneAt={quote.service_requests.garage_done_at} />
+      )}
     </li>
   );
 }

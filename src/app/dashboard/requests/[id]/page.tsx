@@ -481,6 +481,7 @@ export default function RequestDetailPage() {
               quotes.data?.find((q) => q.id === request.data.accepted_quote_id)?.garage_id ?? null
             }
             status={request.data.status}
+            garageDoneAt={request.data.garage_done_at}
           />
         </>
       )}

@@ -74,6 +74,8 @@ export function useMarkAllNotificationsRead() {
 /** Where the bell should take the user, by notification type. */
 export function notificationHref(n: Notification): string {
   const data = (n.data ?? {}) as Record<string, string>;
+  // Notifications that know their own destination (e.g. a garage's Jobs page) say so.
+  if (typeof data.link === 'string' && /^\/dashboard(\/|$)/.test(data.link)) return data.link;
   switch (n.type) {
     case 'new_quote':
     case 'quote_accepted':

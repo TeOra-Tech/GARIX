@@ -2714,6 +2714,7 @@ export type Database = {
           description: string
           expected_completion_date: string | null
           expires_at: string
+          garage_done_at: string | null
           id: string
           location: unknown
           location_county: string | null
@@ -2736,6 +2737,7 @@ export type Database = {
           description: string
           expected_completion_date?: string | null
           expires_at?: string
+          garage_done_at?: string | null
           id?: string
           location?: unknown
           location_county?: string | null
@@ -2758,6 +2760,7 @@ export type Database = {
           description?: string
           expected_completion_date?: string | null
           expires_at?: string
+          garage_done_at?: string | null
           id?: string
           location?: unknown
           location_county?: string | null
@@ -4029,6 +4032,7 @@ export type Database = {
       }
       is_active_garage_owner: { Args: never; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
+      mark_job_done: { Args: { p_request_id: string }; Returns: undefined }
       is_own_request: { Args: { req: string }; Returns: boolean }
       longtransactionsenabled: { Args: never; Returns: boolean }
       owns_fleet: { Args: { f: string }; Returns: boolean }
