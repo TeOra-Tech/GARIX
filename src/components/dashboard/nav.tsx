@@ -18,6 +18,7 @@ const FLEET_TAB = { href: '/dashboard/billing', label: 'Billing' };
 const GARAGE_TABS = [
   { href: '/dashboard', label: 'Overview' },
   { href: '/dashboard/garages', label: 'My garages' },
+  { href: '/dashboard/messages', label: 'Messages' },
   { href: '/dashboard/account', label: 'Account details' },
 ];
 

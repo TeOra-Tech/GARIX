@@ -79,9 +79,14 @@ export function useUnreadCounts(userId: string | undefined) {
   });
 }
 
+/** Realtime pushes new messages; the interval is a safety net if the live connection drops
+ *  (paused while the tab is hidden). */
+export const THREAD_POLL_MS = 5_000;
+
 export function useMessages(conversationId: string) {
   return useQuery({
     queryKey: ['messages', conversationId],
+    refetchInterval: THREAD_POLL_MS,
     queryFn: async (): Promise<Message[]> => {
       const { data, error } = await createClient()
         .from('messages')
@@ -109,7 +114,10 @@ export function useRealtimeMessages(conversationId: string) {
           qc.invalidateQueries({ queryKey: ['conversations'] });
         },
       )
-      .subscribe();
+      // (Re)connected: catch up on anything sent while the connection was down.
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') qc.invalidateQueries({ queryKey: ['messages', conversationId] });
+      });
     return () => {
       supabase.removeChannel(channel);
     };

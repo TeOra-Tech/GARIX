@@ -24,6 +24,7 @@ const files = {
   'lib/validation/garage.ts': 'validation/garage.ts',
   'lib/garages/slug.ts': 'slug.ts',
   'lib/geo/geocode.ts': 'geocode.ts',
+  'lib/emoji.ts': 'emoji.ts',
 };
 
 // Web '@/...' imports that the copied files use, rewritten relative to src/shared.

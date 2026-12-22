@@ -25,6 +25,7 @@ export default function MessagesPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="font-display text-3xl font-bold">Messages</h1>
+      <p className="mt-1 text-sm text-paper/70">All your conversations in one place.</p>
 
       {conversations.isPending && <p className="mt-8 text-paper/70">Loading conversations…</p>}
       {conversations.isError && (
@@ -45,7 +46,12 @@ export default function MessagesPage() {
           return (
             <li key={c.id}>
               <Link
-                href={`/dashboard/messages/${c.id}`}
+                href={
+                  // Garage-side conversations open inside that garage's pages (menu stays).
+                  c.customer_id === userId.data
+                    ? `/dashboard/messages/${c.id}`
+                    : `/dashboard/garages/${c.garage_id}/messages/${c.id}`
+                }
                 className="flex items-center gap-4 p-5 transition hover:bg-volt/5"
               >
                 <div

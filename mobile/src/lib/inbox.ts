@@ -61,9 +61,14 @@ export function useUnreadCounts() {
   });
 }
 
+/** Realtime pushes new messages; the interval is a safety net for when the phone's live
+ *  connection drops (React Query pauses it while the app is in the background). */
+export const THREAD_POLL_MS = 4_000;
+
 export function useMessages(conversationId: string) {
   return useQuery({
     queryKey: ['messages', conversationId],
+    refetchInterval: THREAD_POLL_MS,
     queryFn: async (): Promise<Message[]> => {
       const { data, error } = await supabase
         .from('messages')
@@ -90,7 +95,10 @@ export function useRealtimeMessages(conversationId: string) {
           qc.invalidateQueries({ queryKey: ['conversations'] });
         },
       )
-      .subscribe();
+      // (Re)connected: catch up on anything sent while the connection was down.
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') qc.invalidateQueries({ queryKey: ['messages', conversationId] });
+      });
     return () => {
       supabase.removeChannel(channel);
     };
@@ -235,6 +243,10 @@ export function useRealtimeInbox(userId: string | undefined) {
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => {
         qc.invalidateQueries({ queryKey: ['messages', 'unread'] });
         qc.invalidateQueries({ queryKey: ['conversations'] });
+      })
+      // Read receipts: messages read on another device (website, other phone) clear the badge here too.
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, () => {
+        qc.invalidateQueries({ queryKey: ['messages', 'unread'] });
       })
       .subscribe();
     return () => {
