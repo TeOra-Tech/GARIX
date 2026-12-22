@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
+import { FlatList, Image, Keyboard, KeyboardAvoidingView, Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '@/lib/auth';
@@ -72,6 +73,7 @@ export function Thread({ id, side }: { id: string; side: 'customer' | 'garage' }
     selection.current = { start: cursor, end: cursor };
   }
   const list = useRef<FlatList<Message>>(null);
+  const headerHeight = useHeaderHeight();
   useRealtimeMessages(id);
 
   // Read receipts: mark incoming messages read whenever new ones arrive while the thread is open.
@@ -109,7 +111,9 @@ export function Thread({ id, side }: { id: string; side: 'customer' | 'garage' }
           title: (side === 'garage' ? conversation.data?.customer?.full_name : conversation.data?.garages?.name) ?? 'Messages',
         }}
       />
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+      {/* Edge-to-edge (Android 15+, and Expo's default) means the window no longer resizes for the
+          keyboard, so both platforms push the composer up themselves, below the real header height. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={headerHeight}>
         {messages.isPending ? (
           <Loading />
         ) : (
@@ -125,6 +129,8 @@ export function Thread({ id, side }: { id: string; side: 'customer' | 'garage' }
               ) : undefined
             }
             onContentSizeChange={() => list.current?.scrollToEnd({ animated: false })}
+            // The list gets shorter when the keyboard opens: keep the latest message in view.
+            onLayout={() => list.current?.scrollToEnd({ animated: false })}
             ListEmptyComponent={
               <Muted>{side === 'garage' ? 'No messages yet.' : 'Say hello — ask the garage a question about their quote.'}</Muted>
             }
