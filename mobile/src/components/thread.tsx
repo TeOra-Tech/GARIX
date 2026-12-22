@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, Image, KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
+import { FlatList, Image, Keyboard, KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
@@ -14,6 +14,7 @@ import {
   type Message,
 } from '@/lib/inbox';
 import type { PickedPhoto } from '@/lib/queries';
+import { CHAT_EMOJI, insertAt } from '@/shared/emoji';
 import { Button, ErrorText, Input, Loading, Muted } from '@/components/ui';
 import { colors, fonts, radius, space } from '@/lib/theme';
 
@@ -62,6 +63,14 @@ export function Thread({ id, side }: { id: string; side: 'customer' | 'garage' }
   const markRead = useMarkRead(id);
   const [body, setBody] = useState('');
   const [photo, setPhoto] = useState<PickedPhoto | null>(null);
+  const [emojiOpen, setEmojiOpen] = useState(false);
+  const selection = useRef({ start: 0, end: 0 });
+
+  function addEmoji(emoji: string) {
+    const { text, cursor } = insertAt(body, emoji, selection.current.start, selection.current.end);
+    setBody(text);
+    selection.current = { start: cursor, end: cursor };
+  }
   const list = useRef<FlatList<Message>>(null);
   useRealtimeMessages(id);
 
@@ -82,7 +91,9 @@ export function Thread({ id, side }: { id: string; side: 'customer' | 'garage' }
   function submit() {
     const text = body.trim();
     if (!text && !photo) return;
-    send.mutate({ body: text, photo }, { onSuccess: () => { setBody(''); setPhoto(null); } });
+    send.mutate({ body: text, photo }, {
+      onSuccess: () => { setBody(''); setPhoto(null); setEmojiOpen(false); selection.current = { start: 0, end: 0 }; },
+    });
   }
 
   const sendError = send.isError
@@ -130,6 +141,24 @@ export function Thread({ id, side }: { id: string; side: 'customer' | 'garage' }
             </View>
           )}
           <ErrorText>{sendError}</ErrorText>
+          {emojiOpen && (
+            <View accessibilityLabel="Emoji" style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' }}>
+              {CHAT_EMOJI.map((e) => (
+                <Pressable
+                  key={e.emoji}
+                  accessibilityRole="button"
+                  accessibilityLabel={e.label}
+                  onPress={() => addEmoji(e.emoji)}
+                  style={({ pressed }) => ({
+                    width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
+                    borderRadius: radius.sm, backgroundColor: pressed ? colors.line : 'transparent',
+                  })}
+                >
+                  <Text style={{ fontSize: 24 }}>{e.emoji}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
           <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm }}>
             <Pressable
               accessibilityRole="button"
@@ -139,11 +168,22 @@ export function Thread({ id, side }: { id: string; side: 'customer' | 'garage' }
             >
               <Text style={{ fontSize: 22, color: colors.navy }}>＋</Text>
             </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={emojiOpen ? 'Hide emoji' : 'Add emoji'}
+              accessibilityState={{ expanded: emojiOpen }}
+              onPress={() => { if (!emojiOpen) Keyboard.dismiss(); setEmojiOpen((o) => !o); }}
+              style={{ minHeight: 48, minWidth: 40, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Text style={{ fontSize: 22 }}>{emojiOpen ? '⌨️' : '🙂'}</Text>
+            </Pressable>
             <Input
               accessibilityLabel="Message"
               placeholder="Write a message"
               value={body}
               onChangeText={setBody}
+              onSelectionChange={(e) => { selection.current = e.nativeEvent.selection; }}
+              onFocus={() => setEmojiOpen(false)}
               multiline
               maxLength={4000}
               style={{ flex: 1, maxHeight: 120 }}
