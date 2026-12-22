@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { getSessionProfile } from '@/lib/auth/server';
+import { getSessionProfile, needsTermsAcceptance } from '@/lib/auth/server';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import { NotificationBell } from '@/components/notifications/bell';
 import { DashboardNav } from '@/components/dashboard/nav';
@@ -9,6 +9,7 @@ import { DashboardNav } from '@/components/dashboard/nav';
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const session = await getSessionProfile();
   if (!session) redirect('/auth/login?next=/dashboard');
+  if (await needsTermsAcceptance()) redirect('/legal/accept?next=/dashboard');
 
   return (
     // Pages marked data-fill-viewport (the message thread) get exactly the space under the header.

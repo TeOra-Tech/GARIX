@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { getSessionProfile } from '@/lib/auth/server';
+import { getSessionProfile, needsTermsAcceptance } from '@/lib/auth/server';
 import { SignOutButton } from '@/components/auth/sign-out-button';
 import { AdminNav } from '@/components/admin/nav';
 import { AdminMfaGate } from '@/components/admin/mfa-gate';
@@ -13,6 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!session) redirect('/auth/login?next=/admin');
   // Middleware gates this too, but the layout must not rely on it.
   if (session.profile.role !== 'admin') redirect('/dashboard');
+  if (await needsTermsAcceptance()) redirect('/legal/accept?next=/admin');
 
   return (
     <div className="min-h-screen">

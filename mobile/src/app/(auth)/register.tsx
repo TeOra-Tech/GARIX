@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Linking, Text, View } from 'react-native';
 import { registerSchema, otpSchema, IRISH_COUNTIES, type RegisterData } from '@/shared/validation/auth';
 import { supabase } from '@/lib/supabase';
@@ -15,6 +16,7 @@ const EMPTY: Form = { fullName: '', email: '', mobile: '', line1: '', line2: '',
 
 /** Mirrors garix.ie/auth/register: details → email code → profile + address saved. */
 export default function Register() {
+  const qc = useQueryClient();
   const [accountType, setAccountType] = useState<'individual' | 'fleet' | 'garage'>('individual');
   const [form, setForm] = useState<Form>(EMPTY);
   const [validated, setValidated] = useState<RegisterData | null>(null);
@@ -102,6 +104,8 @@ export default function Register() {
         is_default: true,
       }),
     ]);
+    // The terms were accepted just now: make the root navigator re-check before showing the app.
+    await qc.invalidateQueries({ queryKey: ['terms_needed'] });
     setPending(false);
     // Signed in: the root navigator switches to the app.
   }

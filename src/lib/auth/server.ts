@@ -22,3 +22,13 @@ export async function getSessionProfile(): Promise<{ user: User; profile: UserPr
 
   return { user, profile };
 }
+
+/**
+ * True when the signed-in user hasn't accepted the current terms version. If the check itself
+ * fails (e.g. before the database change is applied) nobody is locked out.
+ */
+export async function needsTermsAcceptance(): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc('needs_terms_acceptance');
+  return !error && data === true;
+}

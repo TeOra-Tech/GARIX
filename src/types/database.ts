@@ -3074,6 +3074,7 @@ export type Database = {
           mobile_verified: boolean
           role: Database["public"]["Enums"]["user_role"]
           terms_accepted_at: string | null
+          terms_version: string | null
           updated_at: string
         }
         Insert: {
@@ -3090,6 +3091,7 @@ export type Database = {
           mobile_verified?: boolean
           role?: Database["public"]["Enums"]["user_role"]
           terms_accepted_at?: string | null
+          terms_version?: string | null
           updated_at?: string
         }
         Update: {
@@ -3106,6 +3108,7 @@ export type Database = {
           mobile_verified?: boolean
           role?: Database["public"]["Enums"]["user_role"]
           terms_accepted_at?: string | null
+          terms_version?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -3717,6 +3720,7 @@ export type Database = {
       }
       _st_within: { Args: { geom1: unknown; geom2: unknown }; Returns: boolean }
       accept_quote: { Args: { p_quote_id: string }; Returns: undefined }
+      accept_terms: { Args: never; Returns: undefined }
       account_deletion_blockers: { Args: never; Returns: string[] }
       add_credits: {
         Args: {
@@ -3803,6 +3807,7 @@ export type Database = {
         Returns: number
       }
       complete_job: { Args: { p_request_id: string }; Returns: undefined }
+      current_terms_version: { Args: never; Returns: string }
       current_user_role: {
         Args: never
         Returns: Database["public"]["Enums"]["user_role"]
@@ -4031,6 +4036,7 @@ export type Database = {
       populate_geometry_columns:
         | { Args: { tbl_oid: unknown; use_typmod?: boolean }; Returns: number }
         | { Args: { use_typmod?: boolean }; Returns: string }
+      needs_terms_acceptance: { Args: never; Returns: boolean }
       postgis_constraint_dims: {
         Args: { geomcolumn: string; geomschema: string; geomtable: string }
         Returns: number
