@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   reviewPhotoUrl,
   useCompleteJob,
@@ -57,22 +57,33 @@ function SubmittedReview({ review }: { review: Review }) {
 }
 
 /**
- * Post-completion block on the request detail page:
- * mark-complete when accepted, the review prompt when completed,
- * the submitted review once it exists.
+ * Post-completion block on the request detail page: confirm completion when accepted
+ * (prompted once the garage marks the work finished), then the review form, then the
+ * submitted review.
  */
 export function ReviewSection({
   requestId,
   garageId,
   status,
+  garageDoneAt,
 }: {
   requestId: string;
   garageId: string | null;
   status: string;
+  garageDoneAt?: string | null;
 }) {
   const review = useRequestReview(requestId);
   const complete = useCompleteJob(requestId);
   const create = useCreateReview(requestId);
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+
+  // Straight from "Confirm job complete" to the review form.
+  useEffect(() => {
+    if (status === 'completed' && complete.isSuccess && reviewHeading.current) {
+      reviewHeading.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      reviewHeading.current.focus({ preventScroll: true });
+    }
+  }, [status, complete.isSuccess, review.isPending]);
 
   const [ratings, setRatings] = useState<Record<RatingKey, number>>({
     quality: 0, communication: 0, price: 0, speed: 0, overall: 0,
@@ -83,21 +94,35 @@ export function ReviewSection({
 
   if (status === 'accepted') {
     return (
-      <section className="mt-8 rounded-hex border border-ink-line bg-ink-soft p-6">
-        <h2 className="font-display text-xl font-semibold">Job done?</h2>
+      <section
+        className={
+          garageDoneAt
+            ? 'mt-8 rounded-hex border border-volt/50 bg-volt/5 p-6'
+            : 'mt-8 rounded-hex border border-ink-line bg-ink-soft p-6'
+        }
+      >
+        <h2 className="font-display text-xl font-semibold">
+          {garageDoneAt ? 'The garage says the work is finished' : 'Job done?'}
+        </h2>
         <p className="mt-2 text-sm text-paper/70">
-          Once the garage has finished, mark the job complete — then you can leave a review.
+          {garageDoneAt
+            ? `They marked it finished on ${new Date(garageDoneAt).toLocaleDateString('en-IE', { day: 'numeric', month: 'short' })}. If you're happy the work is done, confirm it — then leave a review.`
+            : "The garage marks the work finished when it's done. If it's done already, you can confirm it now — then leave a review."}
         </p>
         {complete.isError && (
-          <p role="alert" className="mt-3 text-sm text-danger">Could not mark the job complete. Try again.</p>
+          <p role="alert" className="mt-3 text-sm text-danger">Could not confirm the job. Try again.</p>
         )}
         <button
           type="button"
           className="btn-primary mt-4 !px-4 !py-2 text-sm"
           disabled={complete.isPending}
-          onClick={() => complete.mutate()}
+          onClick={() => {
+            if (garageDoneAt || window.confirm('Confirm the job is complete? Only do this once the work is done.')) {
+              complete.mutate();
+            }
+          }}
         >
-          {complete.isPending ? 'Marking…' : 'Mark job complete'}
+          {complete.isPending ? 'Confirming…' : 'Confirm job complete'}
         </button>
       </section>
     );
@@ -130,7 +155,9 @@ export function ReviewSection({
 
   return (
     <section className="mt-8 rounded-hex border border-ink-line bg-ink-soft p-6">
-      <h2 className="font-display text-xl font-semibold">How did it go?</h2>
+      <h2 ref={reviewHeading} tabIndex={-1} className="scroll-mt-24 font-display text-xl font-semibold">
+        How did it go?
+      </h2>
       <p className="mt-2 text-sm text-paper/70">
         Your review is public and verified — it can only come from a completed Garix job.
       </p>

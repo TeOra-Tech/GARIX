@@ -318,7 +318,7 @@ export function useNotificationPreferences() {
 export function useUpdatePreferences() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (patch: Partial<Pick<NotificationPreferences, 'email_enabled' | 'sms_enabled' | 'in_app_enabled'>>) => {
+    mutationFn: async (patch: Partial<Pick<NotificationPreferences, 'email_enabled' | 'sms_enabled' | 'in_app_enabled' | 'push_enabled' | 'new_request_alerts'>>) => {
       const { error } = await supabase
         .from('notification_preferences')
         .upsert({ user_id: await currentUserId(), ...patch, updated_at: new Date().toISOString() });

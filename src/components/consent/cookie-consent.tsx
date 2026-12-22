@@ -17,7 +17,7 @@ import {
  * visitor accepts; "Reject" and "Accept" carry equal weight, nothing is
  * pre-selected, and the choice can be changed from "Cookie settings".
  */
-export function CookieConsent({ gaId }: { gaId: string }) {
+export function CookieConsent({ gaId }: { gaId: string | null }) {
   const [consent, setConsent] = useState<Consent | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -35,7 +35,7 @@ export function CookieConsent({ gaId }: { gaId: string }) {
     writeConsent(value);
     setConsent(value);
     setOpen(false);
-    if (withdrawn) {
+    if (withdrawn && gaId) {
       // gtag can't be unloaded from a running page — stop it writing, clear its
       // cookies and reload.
       (window as unknown as Record<string, boolean>)[`ga-disable-${gaId}`] = true;
@@ -46,7 +46,7 @@ export function CookieConsent({ gaId }: { gaId: string }) {
 
   return (
     <>
-      {consent === 'granted' && (
+      {consent === 'granted' && gaId && (
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" />
           <Script id="ga4-init" strategy="afterInteractive">
@@ -71,9 +71,10 @@ export function CookieConsent({ gaId }: { gaId: string }) {
                 Cookies on Garix
               </h2>
               <p id="cookie-consent-body" className="mt-1 text-sm text-charcoal/70">
-                We use essential cookies to keep you signed in. With your permission, we&apos;d also
-                like to use Google Analytics to understand how Garix is used. You can change your
-                choice at any time.{' '}
+                We use essential cookies to keep you signed in and the site secure. With your
+                permission, we&apos;d also like to use analytics cookies (Google Analytics) to
+                understand how Garix is used. You can change your choice at any time from Cookie
+                settings.{' '}
                 <Link href="/legal/privacy#cookies" className="font-medium text-navy underline underline-offset-2">
                   Read more about cookies
                 </Link>
@@ -81,7 +82,7 @@ export function CookieConsent({ gaId }: { gaId: string }) {
             </div>
             <div className="flex shrink-0 gap-3">
               <button type="button" onClick={() => choose('denied')} className="btn-primary !px-5 !py-2.5 text-sm">
-                Reject analytics
+                Essential only
               </button>
               <button type="button" onClick={() => choose('granted')} className="btn-primary !px-5 !py-2.5 text-sm">
                 Accept analytics

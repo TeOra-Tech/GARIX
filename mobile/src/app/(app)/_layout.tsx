@@ -2,12 +2,15 @@ import { useEffect, useRef } from 'react';
 import { Stack, router } from 'expo-router';
 import { useAuth } from '@/lib/auth';
 import { useRealtimeInbox } from '@/lib/inbox';
+import { usePushRegistration, usePushTapHandler } from '@/lib/push';
 import { colors, fonts } from '@/lib/theme';
 
 export default function AppLayout() {
   const { session } = useAuth();
   // Live badges for new notifications and messages anywhere in the signed-in app.
   useRealtimeInbox(session?.user.id);
+  usePushRegistration(session?.user.id);
+  usePushTapHandler('customer');
 
   // Chose "Garage" when creating the account: go straight to garage registration (once per launch).
   const sentToGarageForm = useRef(false);

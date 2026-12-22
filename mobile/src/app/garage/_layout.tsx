@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { useAuth } from '@/lib/auth';
 import { useRealtimeInbox } from '@/lib/inbox';
+import { usePushRegistration, usePushTapHandler } from '@/lib/push';
 import { GarageProvider } from '@/lib/garage-context';
 import { colors, fonts } from '@/lib/theme';
 
@@ -8,6 +9,8 @@ import { colors, fonts } from '@/lib/theme';
 export default function GarageLayout() {
   const { session } = useAuth();
   useRealtimeInbox(session?.user.id);
+  usePushRegistration(session?.user.id);
+  usePushTapHandler('garage');
 
   return (
     <GarageProvider>
@@ -24,6 +27,8 @@ export default function GarageLayout() {
         <Stack.Screen name="messages/[id]" options={{ title: 'Messages' }} />
         <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
         <Stack.Screen name="register" options={{ title: 'Register another garage' }} />
+        <Stack.Screen name="bookings" options={{ title: 'Bookings' }} />
+        <Stack.Screen name="customers" options={{ title: 'Customers' }} />
       </Stack>
     </GarageProvider>
   );

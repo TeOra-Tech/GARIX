@@ -138,7 +138,7 @@ export default function RequestDetail() {
       </View>
       <Body>{r.description}</Body>
 
-      {r.status === 'accepted' && (
+      {r.status === 'accepted' && !r.garage_done_at && (
         <Card style={{ backgroundColor: '#EEF2FA', borderColor: colors.navy }}>
           <Body>Quote accepted — the garage will be in touch. You can message them from their quote below.</Body>
         </Card>
@@ -148,6 +148,7 @@ export default function RequestDetail() {
         requestId={id}
         garageId={quotes.data?.find((q) => q.id === r.accepted_quote_id || q.status === 'accepted')?.garage_id ?? null}
         status={r.status}
+        garageDoneAt={r.garage_done_at}
       />
 
       <View style={{ flexDirection: 'row', gap: 12 }}>

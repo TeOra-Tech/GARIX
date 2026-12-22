@@ -178,7 +178,7 @@ export function useFeedRequest(id: string) {
 
 // ---------------------------------------------------------------- quotes
 export type GarageQuote = Tables<'quotes'> & {
-  service_requests: { title: string; status: string; completed_at: string | null; location_town: string | null; location_county: string | null } | null;
+  service_requests: { title: string; status: string; completed_at: string | null; garage_done_at: string | null; location_town: string | null; location_county: string | null } | null;
 };
 
 export function useGarageQuotes(garageId: string | undefined) {
@@ -188,12 +188,24 @@ export function useGarageQuotes(garageId: string | undefined) {
     queryFn: async (): Promise<GarageQuote[]> => {
       const { data, error } = await supabase
         .from('quotes')
-        .select('*, service_requests!quotes_request_id_fkey(title, status, completed_at, location_town, location_county)')
+        .select('*, service_requests!quotes_request_id_fkey(title, status, completed_at, garage_done_at, location_town, location_county)')
         .eq('garage_id', garageId!)
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data as unknown as GarageQuote[];
     },
+  });
+}
+
+/** The garage says the work is finished; the customer is asked to confirm (mark_job_done checks ownership). */
+export function useMarkJobDone() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (requestId: string) => {
+      const { error } = await supabase.rpc('mark_job_done', { p_request_id: requestId });
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['quotes'] }),
   });
 }
 

@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { signOut } from '@/lib/push';
 import { Linking, Pressable, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useGarage } from '@/lib/garage-context';
 import { LEDGER_LABELS, isProSubscription, useCreditLedger, useGarageSubscription, usePlansEnabled, useWallet } from '@/lib/garage';
-import { supabase } from '@/lib/supabase';
-import { Body, Button, Card, H2, Loading, Muted, Screen } from '@/components/ui';
+import { Body, Button, Card, H2, Loading, Muted, Pill, Screen } from '@/components/ui';
 import { NotificationSettings } from '@/components/notification-settings';
 import { DeleteAccountCard, HelpLinks, ProfileCard } from '@/components/account-sections';
 import { BuyButton } from '@/components/buy-button';
@@ -17,6 +18,28 @@ const STATUS_LABEL: Record<string, string> = {
   suspended: 'Suspended',
   rejected: 'Not approved',
 };
+
+function ToolRow({ icon, title, hint, locked, onPress }: {
+  icon: React.ComponentProps<typeof Ionicons>['name']; title: string; hint: string; locked: boolean; onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${title}${locked ? ', Garix Pro feature' : ''}`}
+      accessibilityHint={hint}
+      onPress={onPress}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8 }}
+    >
+      <Ionicons name={icon} size={24} color={colors.navy} />
+      <View style={{ flex: 1 }}>
+        <Body style={{ fontFamily: fonts.semibold }}>{title}</Body>
+        <Muted style={{ fontSize: 13 }}>{hint}</Muted>
+      </View>
+      {locked && <Pill text="Pro" />}
+      <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+    </Pressable>
+  );
+}
 
 function Row({ label, value }: { label: string; value: string }) {
   return (
@@ -54,6 +77,16 @@ export default function GarageAccount() {
             </Text>
           )}
           <Muted>Edit your services, opening hours and photos on garix.ie.</Muted>
+        </Card>
+      )}
+
+      {garage && (
+        <Card>
+          <H2>{isPro || !plansEnabled ? 'Garage tools' : 'Pro tools'}</H2>
+          <ToolRow icon="calendar-outline" title="Bookings" hint="Schedule and track appointments"
+            locked={plansEnabled && !isPro} onPress={() => router.push('/garage/bookings')} />
+          <ToolRow icon="people-outline" title="Customers" hint="Everyone who has accepted your quotes"
+            locked={plansEnabled && !isPro} onPress={() => router.push('/garage/customers')} />
         </Card>
       )}
 
@@ -112,9 +145,9 @@ export default function GarageAccount() {
       )}
 
       <ProfileCard />
-      <NotificationSettings />
+      <NotificationSettings garage />
       <HelpLinks />
-      <Button title="Sign out" variant="secondary" onPress={() => supabase.auth.signOut()} />
+      <Button title="Sign out" variant="secondary" onPress={() => signOut()} />
       <DeleteAccountCard jobsRoute="/garage/quotes" />
     </Screen>
   );

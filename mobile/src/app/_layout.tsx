@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   useFonts,
@@ -14,6 +14,7 @@ import {
 } from '@expo-google-fonts/poppins';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { usePurchaseSupport } from '@/lib/payments';
+import { supabase } from '@/lib/supabase';
 import { colors, fonts } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -28,8 +29,19 @@ function RootNavigator() {
   const iosGarage = Platform.OS === 'ios' && role === 'garage_owner';
   const purchase = usePurchaseSupport(iosGarage);
   const garageToolsEnabled = Platform.OS !== 'ios' || purchase.data === true;
+  // Accepted the current terms version? (If the check fails, nobody is locked out.)
+  const terms = useQuery({
+    queryKey: ['terms_needed', session?.user.id],
+    enabled: signedIn && !!profile,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('needs_terms_acceptance');
+      return !error && data === true;
+    },
+  });
+  const needsTerms = signedIn && terms.data === true;
   // Hold the splash until we know who (if anyone) is signed in, and what they can use.
-  const ready = session !== undefined && (!signedIn || profile !== undefined) && (!iosGarage || !purchase.isPending);
+  const ready = session !== undefined && (!signedIn || profile !== undefined) && (!iosGarage || !purchase.isPending)
+    && (!signedIn || !profile || !terms.isPending);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -51,13 +63,16 @@ function RootNavigator() {
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && customerSide}>
+      <Stack.Protected guard={needsTerms}>
+        <Stack.Screen name="accept-terms" options={{ headerShown: false }} />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && !needsTerms && customerSide}>
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && garageSide}>
+      <Stack.Protected guard={signedIn && !needsTerms && garageSide}>
         <Stack.Screen name="garage" options={{ headerShown: false }} />
       </Stack.Protected>
-      <Stack.Protected guard={signedIn && !customerSide && !garageSide}>
+      <Stack.Protected guard={signedIn && !needsTerms && !customerSide && !garageSide}>
         <Stack.Screen name="other-roles" options={{ headerShown: false }} />
       </Stack.Protected>
     </Stack>

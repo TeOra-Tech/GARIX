@@ -1,7 +1,7 @@
 import { Linking } from 'react-native';
+import { signOut } from '@/lib/push';
 import { router } from 'expo-router';
 import { useAuth } from '@/lib/auth';
-import { supabase } from '@/lib/supabase';
 import { Button, Card, H2, Muted, Screen } from '@/components/ui';
 import { NotificationSettings } from '@/components/notification-settings';
 import { DeleteAccountCard, HelpLinks, ProfileCard, SHOW_WEB_BILLING } from '@/components/account-sections';
@@ -35,7 +35,7 @@ export default function Account() {
 
       <NotificationSettings />
       <HelpLinks />
-      <Button title="Sign out" variant="secondary" onPress={() => supabase.auth.signOut()} />
+      <Button title="Sign out" variant="secondary" onPress={() => signOut()} />
       <DeleteAccountCard jobsRoute="/requests" />
     </Screen>
   );
