@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useUserId } from '@/lib/messages/queries';
 import { useNotificationPreferences, useUpdatePreferences } from '@/lib/notifications/queries';
+import { useMyGarages } from '@/lib/garages/portal';
 
 const CHANNELS = [
   {
@@ -16,9 +17,23 @@ const CHANNELS = [
     description: 'A copy of important notifications to your email address.',
   },
   {
+    key: 'push_enabled' as const,
+    label: 'Phone notifications',
+    description: 'Alerts on phones where you use the Garix app, even when the app is closed.',
+  },
+  {
     key: 'sms_enabled' as const,
     label: 'SMS',
     description: 'Text messages for time-sensitive updates. Standard rates may apply.',
+  },
+];
+
+// Garage owners only: what to be told about, on top of how.
+const GARAGE_TOPICS = [
+  {
+    key: 'new_request_alerts' as const,
+    label: 'New requests near me',
+    description: 'When a customer posts a job in your area that matches your services.',
   },
 ];
 
@@ -26,6 +41,8 @@ export default function NotificationPreferencesPage() {
   const userId = useUserId();
   const prefs = useNotificationPreferences(userId.data ?? undefined);
   const update = useUpdatePreferences(userId.data ?? undefined);
+  const garages = useMyGarages();
+  const rows = garages.data?.length ? [...GARAGE_TOPICS, ...CHANNELS] : CHANNELS;
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-12">
@@ -39,7 +56,7 @@ export default function NotificationPreferencesPage() {
 
       {prefs.isSuccess && (
         <div className="mt-8 divide-y divide-ink-line rounded-hex border border-ink-line bg-ink-soft">
-          {CHANNELS.map((c) => {
+          {rows.map((c) => {
             const enabled = prefs.data?.[c.key] ?? (c.key !== 'sms_enabled');
             return (
               <label key={c.key} className="flex cursor-pointer items-start justify-between gap-4 p-5">

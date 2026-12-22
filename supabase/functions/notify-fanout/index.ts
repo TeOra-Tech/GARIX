@@ -41,6 +41,43 @@ async function sendSms(to: string, body: string): Promise<string> {
   return `error:${res.status}:${(await res.text()).slice(0, 200)}`;
 }
 
+/**
+ * Phone push through Expo's push service (it forwards to Apple and Google). Devices register
+ * their token in push_tokens; tokens Expo reports as no longer registered are removed.
+ */
+async function sendPush(
+  userId: string,
+  title: string,
+  body: string | null,
+  data: Record<string, unknown>,
+): Promise<string> {
+  const { data: tokens } = await admin.from('push_tokens').select('token').eq('user_id', userId);
+  if (!tokens?.length) return 'skipped:no-device';
+  const headers: Record<string, string> = { 'Content-Type': 'application/json', Accept: 'application/json' };
+  const expoToken = Deno.env.get('EXPO_ACCESS_TOKEN');
+  if (expoToken) headers.Authorization = `Bearer ${expoToken}`;
+  const messages = tokens.map((t) => ({
+    to: t.token, title, body: body ?? undefined, data, sound: 'default', channelId: 'default', priority: 'high',
+  }));
+  const res = await fetch('https://exp.host/--/api/v2/push/send', { method: 'POST', headers, body: JSON.stringify(messages) });
+  if (!res.ok) return `error:${res.status}:${(await res.text()).slice(0, 200)}`;
+  const { data: tickets } = (await res.json()) as {
+    data: { status: string; message?: string; details?: { error?: string } }[];
+  };
+  const gone = tickets
+    .map((t, i) => (t.status === 'error' && t.details?.error === 'DeviceNotRegistered' ? tokens[i].token : null))
+    .filter((t): t is string => !!t);
+  if (gone.length) await admin.from('push_tokens').delete().in('token', gone);
+  const sent = tickets.filter((t) => t.status === 'ok').length;
+  const firstError = tickets.find((t) => t.status === 'error');
+  return sent ? `sent:${sent}/${tickets.length}` : `error:${firstError?.details?.error ?? firstError?.message ?? 'unknown'}`;
+}
+
+/** Where the email's link should open. */
+function linkFor(type: string): string {
+  return type === 'new_service_request' ? '/dashboard/garage/requests' : '/dashboard';
+}
+
 Deno.serve(async (req) => {
   if (req.headers.get('x-fanout-secret') !== Deno.env.get('NOTIFY_FANOUT_SECRET')) {
     return json({ error: 'FORBIDDEN' }, 403);
@@ -64,7 +101,7 @@ Deno.serve(async (req) => {
     .maybeSingle();
 
   const profile = n.user_profiles as { email: string; mobile_number: string | null; full_name: string } | null;
-  const text = `${n.body ?? n.title}\n\nOpen Garix to view: ${Deno.env.get('APP_URL') ?? 'https://garix.ie'}/dashboard`;
+  const text = `${n.body ?? n.title}\n\nOpen Garix to view: ${Deno.env.get('APP_URL') ?? 'https://garix.ie'}${linkFor(n.type)}`;
 
   const fanout: Record<string, string> = {};
   fanout.email =
@@ -75,6 +112,17 @@ Deno.serve(async (req) => {
     prefs?.sms_enabled && profile?.mobile_number
       ? await sendSms(profile.mobile_number, `Garix: ${n.title}`)
       : 'skipped:prefs';
+  // Push is on unless switched off (no preferences row yet = defaults).
+  try {
+    fanout.push =
+      prefs?.push_enabled === false
+        ? 'skipped:prefs'
+        : await sendPush(n.user_id, n.title, n.body, {
+          ...(n.data as Record<string, unknown>), notification_id: n.id, type: n.type,
+        });
+  } catch (e) {
+    fanout.push = `error:${String(e).slice(0, 200)}`;
+  }
 
   await admin
     .from('notifications')

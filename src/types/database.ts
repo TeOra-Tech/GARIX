@@ -1888,6 +1888,8 @@ export type Database = {
         Row: {
           email_enabled: boolean
           in_app_enabled: boolean
+          new_request_alerts: boolean
+          push_enabled: boolean
           sms_enabled: boolean
           updated_at: string
           user_id: string
@@ -1895,6 +1897,8 @@ export type Database = {
         Insert: {
           email_enabled?: boolean
           in_app_enabled?: boolean
+          new_request_alerts?: boolean
+          push_enabled?: boolean
           sms_enabled?: boolean
           updated_at?: string
           user_id: string
@@ -1902,6 +1906,8 @@ export type Database = {
         Update: {
           email_enabled?: boolean
           in_app_enabled?: boolean
+          new_request_alerts?: boolean
+          push_enabled?: boolean
           sms_enabled?: boolean
           updated_at?: string
           user_id?: string
@@ -2102,6 +2108,38 @@ export type Database = {
             columns: ["garage_id"]
             isOneToOne: false
             referencedRelation: "garages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_tokens: {
+        Row: {
+          created_at: string
+          last_seen_at: string
+          platform: string
+          token: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          last_seen_at?: string
+          platform: string
+          token: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          last_seen_at?: string
+          platform?: string
+          token?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -4039,6 +4077,10 @@ export type Database = {
           garage_id: string
           similar_jobs_count: number
         }[]
+      }
+      register_push_token: {
+        Args: { p_platform: string; p_token: string }
+        Returns: undefined
       }
       respond_garage_transfer: {
         Args: { p_accept: boolean; p_transfer_id: string }
