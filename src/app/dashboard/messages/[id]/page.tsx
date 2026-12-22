@@ -14,6 +14,7 @@ import {
   type Message,
 } from '@/lib/messages/queries';
 import { inputCls } from '@/components/auth/field';
+import { EmojiButton } from '@/components/messages/emoji-button';
 import { cn } from '@/lib/utils';
 
 function Attachment({ message }: { message: Message }) {
@@ -54,6 +55,7 @@ export default function ThreadPage() {
   const [body, setBody] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLTextAreaElement>(null);
   const markReadRef = useRef(markRead.mutate);
   markReadRef.current = markRead.mutate;
 
@@ -165,7 +167,9 @@ export default function ThreadPage() {
               onChange={(e) => { setFile(e.target.files?.[0] ?? null); e.target.value = ''; }}
             />
           </label>
+          <EmojiButton textarea={textRef} value={body} onChange={setBody} />
           <textarea
+            ref={textRef}
             aria-label="Message"
             rows={1}
             className={cn(inputCls, 'max-h-32 min-h-[3rem] flex-1 resize-none')}
