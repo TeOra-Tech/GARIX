@@ -25,8 +25,8 @@ export default function GarageQuotes() {
   const [tab, setTab] = useState<View_>('jobs');
   const markDone = useMarkJobDone();
 
-  function confirmDone(requestId: string) {
-    Alert.alert('Mark the work as finished?', 'The customer will be asked to confirm, then to leave a review.', [
+  function confirmDone(requestId: string, title: string) {
+    Alert.alert(`Mark “${title}” as finished?`, 'The customer will be asked to confirm, then to leave a review.', [
       { text: 'Not yet', style: 'cancel' },
       {
         text: 'Work finished',
@@ -71,11 +71,11 @@ export default function GarageQuotes() {
         const pill = q.status === 'accepted' ? jobStatus(q) : q.status === 'submitted' ? { text: 'Sent', tone: 'navy' as const } : { text: q.status, tone: 'muted' as const };
         const req = q.service_requests;
         const canMarkDone = q.status === 'accepted' && !!req && ['accepted', 'in_progress'].includes(req.status) && !req.garage_done_at;
-        return (
-          <View key={q.id} style={{ gap: 8 }}>
-          <Card onPress={() => router.push(`/garage/requests/${q.request_id}`)} accessibilityLabel={`${req?.title ?? 'Request'}, ${pill.text}`}>
+        const title = req?.title ?? 'Request';
+        const details = (
+          <>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
-              <Body style={{ flex: 1, fontFamily: fonts.semibold }}>{req?.title ?? 'Request'}</Body>
+              <Body style={{ flex: 1, fontFamily: fonts.semibold }}>{title}</Body>
               <Pill text={pill.text} tone={pill.tone} />
             </View>
             <Muted>
@@ -86,19 +86,41 @@ export default function GarageQuotes() {
                 ? `Completed ${shortDate(req.completed_at)}`
                 : q.status === 'accepted' && req?.garage_done_at
                   ? `Marked finished ${shortDate(req.garage_done_at)} · waiting for the customer to confirm`
-                  : `Sent ${shortDate(q.created_at)}`}
+                  : q.status === 'accepted'
+                    ? `Won ${shortDate(q.updated_at)}`
+                    : `Sent ${shortDate(q.created_at)}`}
             </Muted>
+          </>
+        );
+        if (!canMarkDone) {
+          return (
+            <Card key={q.id} onPress={() => router.push(`/garage/requests/${q.request_id}`)} accessibilityLabel={`${title}, ${pill.text}`}>
+              {details}
+            </Card>
+          );
+        }
+        // An active job: its actions sit inside its own card, so each button clearly belongs to one job.
+        return (
+          <Card key={q.id}>
+            {details}
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
+              <Button
+                title="View job"
+                variant="secondary"
+                style={{ flex: 1 }}
+                accessibilityLabel={`View job: ${title}`}
+                onPress={() => router.push(`/garage/requests/${q.request_id}`)}
+              />
+              <Button
+                title="Work finished"
+                style={{ flex: 1 }}
+                accessibilityLabel={`Work finished: ${title}`}
+                accessibilityHint="Asks the customer to confirm the job is complete"
+                loading={markDone.isPending && markDone.variables === q.request_id}
+                onPress={() => confirmDone(q.request_id, title)}
+              />
+            </View>
           </Card>
-          {canMarkDone && (
-            <Button
-              title="Work finished"
-              variant="secondary"
-              loading={markDone.isPending && markDone.variables === q.request_id}
-              accessibilityHint="Asks the customer to confirm the job is complete"
-              onPress={() => confirmDone(q.request_id)}
-            />
-          )}
-          </View>
         );
       })}
     </Screen>

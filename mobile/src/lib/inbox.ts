@@ -236,6 +236,10 @@ export function useRealtimeInbox(userId: string | undefined) {
         qc.invalidateQueries({ queryKey: ['messages', 'unread'] });
         qc.invalidateQueries({ queryKey: ['conversations'] });
       })
+      // Read receipts: messages read on another device (website, other phone) clear the badge here too.
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'messages' }, () => {
+        qc.invalidateQueries({ queryKey: ['messages', 'unread'] });
+      })
       .subscribe();
     return () => {
       supabase.removeChannel(channel);
