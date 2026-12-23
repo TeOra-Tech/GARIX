@@ -8,6 +8,7 @@ import {
 } from '@/lib/garages/portal';
 import { transferSchema } from '@/lib/validation/vehicle-care';
 import { Field, inputCls } from '@/components/auth/field';
+import { errorMessage } from '@/lib/utils';
 
 /** Owner-side: hand the garage (wallet, reviews, history) to a new owner. */
 export function GarageTransferPanel({ garageId }: { garageId: string }) {
@@ -85,7 +86,7 @@ export function GarageTransferPanel({ garageId }: { garageId: string }) {
       )}
       {initiate.isError && (
         <p role="alert" className="mt-3 text-sm text-danger">
-          {initiate.error instanceof Error ? initiate.error.message : 'Could not start the transfer.'}
+          {errorMessage(initiate.error) ?? 'Could not start the transfer.'}
         </p>
       )}
     </section>

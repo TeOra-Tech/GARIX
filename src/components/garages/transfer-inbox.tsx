@@ -1,6 +1,7 @@
 'use client';
 
 import { useGarageTransfers, useRespondGarageTransfer } from '@/lib/garages/portal';
+import { errorMessage } from '@/lib/utils';
 
 /** Pending incoming garage-ownership offers — accept or decline. */
 export function GarageTransferInbox() {
@@ -41,7 +42,7 @@ export function GarageTransferInbox() {
           </div>
           {respond.isError && (
             <p role="alert" className="mt-2 text-sm text-danger">
-              {respond.error instanceof Error ? respond.error.message : 'Could not respond to the transfer.'}
+              {errorMessage(respond.error) ?? 'Could not respond to the transfer.'}
             </p>
           )}
         </div>

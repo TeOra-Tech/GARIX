@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { useSetVehiclePhoto } from '@/lib/vehicles/care';
 import { VehicleAvatar } from '@/components/dashboard/customer-overview';
+import { errorMessage } from '@/lib/utils';
 
 /** Vehicle "profile picture": avatar with an upload/replace control. */
 export function VehiclePhotoUploader({
@@ -42,7 +43,7 @@ export function VehiclePhotoUploader({
       </button>
       {setPhoto.isError && (
         <p role="alert" className="text-sm text-danger">
-          {setPhoto.error instanceof Error ? setPhoto.error.message : 'Upload failed. Try again.'}
+          {errorMessage(setPhoto.error) ?? 'Upload failed. Try again.'}
         </p>
       )}
     </div>

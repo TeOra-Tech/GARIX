@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createClient } from '@/lib/supabase/client';
 import type { Tables } from '@/types/database';
+import { isProRequired } from '@/lib/utils';
 import { GARAGE_SELECT, type GarageWithRelations } from './queries';
 
 export type GarageTransferRow = Tables<'garage_transfers'>;
@@ -103,6 +104,8 @@ export function useMarkJobDone() {
 export function useGarageCustomers(garageId: string) {
   return useQuery({
     queryKey: ['garage_customers', garageId],
+    // "Pro required" is an answer, not a glitch: show the upgrade card straight away.
+    retry: (count, error) => !isProRequired(error) && count < 2,
     queryFn: async (): Promise<GarageCustomer[]> => {
       const { data, error } = await createClient().rpc('get_garage_customers', {
         p_garage_id: garageId,

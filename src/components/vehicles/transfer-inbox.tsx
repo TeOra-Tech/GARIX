@@ -1,6 +1,7 @@
 'use client';
 
 import { useRespondTransfer, useTransfers } from '@/lib/vehicles/care';
+import { errorMessage } from '@/lib/utils';
 
 /** Pending incoming vehicle transfers — accept or decline. */
 export function TransferInbox() {
@@ -41,7 +42,7 @@ export function TransferInbox() {
           </div>
           {respond.isError && (
             <p role="alert" className="mt-2 text-sm text-danger">
-              {respond.error instanceof Error ? respond.error.message : 'Could not respond to the transfer.'}
+              {errorMessage(respond.error) ?? 'Could not respond to the transfer.'}
             </p>
           )}
         </div>
