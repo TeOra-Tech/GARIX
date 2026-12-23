@@ -14,7 +14,7 @@ import {
 } from '@/lib/messages/queries';
 import { inputCls } from '@/components/auth/field';
 import { EmojiButton } from '@/components/messages/emoji-button';
-import { cn } from '@/lib/utils';
+import { cn, errorMessage } from '@/lib/utils';
 
 function Attachment({ message }: { message: Message }) {
   const [url, setUrl] = useState<string | null>(null);
@@ -168,8 +168,8 @@ export function ConversationThread({
         )}
         {send.isError && (
           <p role="alert" className="mb-2 text-sm text-danger">
-            {send.error instanceof Error && /under \d+ MB/.test(send.error.message)
-              ? send.error.message
+            {/under \d+ MB/.test(errorMessage(send.error) ?? '')
+              ? errorMessage(send.error)
               : 'Could not send — try again.'}
           </p>
         )}

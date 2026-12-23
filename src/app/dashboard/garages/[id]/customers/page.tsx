@@ -4,12 +4,12 @@ import { useParams } from 'next/navigation';
 import { useGarageCustomers } from '@/lib/garages/portal';
 import { ProUpsell } from '@/components/garages/pro-upsell';
 import { formatEur } from '@/lib/vat';
+import { isProRequired } from '@/lib/utils';
 
 export default function GarageCustomersPage() {
   const { id } = useParams<{ id: string }>();
   const customers = useGarageCustomers(id);
-  const needsPro =
-    customers.isError && customers.error instanceof Error && customers.error.message.includes('PRO_REQUIRED');
+  const needsPro = customers.isError && isProRequired(customers.error);
 
   return (
     <section className="py-8">

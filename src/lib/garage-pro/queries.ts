@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createClient } from '@/lib/supabase/client';
 import type { Tables } from '@/types/database';
+import { isProRequired } from '@/lib/utils';
 import {
   garagePlanIsPro,
   usePlansEnabled,
@@ -49,9 +50,6 @@ export function useGarageProAccess(garageId: string) {
   return { isPro, plansEnabled: !!plansEnabled.data, gated: !!plansEnabled.data && !isPro, ready };
 }
 
-function isProRequired(error: unknown): boolean {
-  return error instanceof Error && error.message.includes('PRO_REQUIRED');
-}
 
 // ---------- analytics ----------
 export function useGarageAnalytics(garageId: string) {

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useCancelTransfer, useInitiateTransfer, useTransfers } from '@/lib/vehicles/care';
 import { transferSchema } from '@/lib/validation/vehicle-care';
 import { Field, inputCls } from '@/components/auth/field';
+import { errorMessage } from '@/lib/utils';
 
 /** Owner-side: hand the vehicle (and its history) over to a new owner. */
 export function TransferPanel({ vehicleId }: { vehicleId: string }) {
@@ -79,7 +80,7 @@ export function TransferPanel({ vehicleId }: { vehicleId: string }) {
       )}
       {initiate.isError && (
         <p role="alert" className="mt-3 text-sm text-danger">
-          {initiate.error instanceof Error ? initiate.error.message : 'Could not start the transfer.'}
+          {errorMessage(initiate.error) ?? 'Could not start the transfer.'}
         </p>
       )}
     </section>
