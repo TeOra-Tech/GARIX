@@ -11,7 +11,7 @@ export default function AdminOverviewPage() {
     ? [
         { label: 'Registered users', value: stats.data.users, href: '/admin/users' },
         { label: 'Active garages', value: stats.data.activeGarages, href: '/admin/garages' },
-        { label: 'Awaiting approval', value: stats.data.pendingGarages, href: '/admin/garages?status=pending_verification', highlight: stats.data.pendingGarages > 0 },
+        { label: 'Garages to verify', value: stats.data.pendingGarages, href: '/admin/garages?status=to_verify', highlight: stats.data.pendingGarages > 0 },
         { label: 'Service requests', value: stats.data.requests, href: '/admin' },
         { label: 'Quotes submitted', value: stats.data.quotes, href: '/admin' },
         { label: 'Credit revenue', value: formatEur(stats.data.revenueEur), href: '/admin' },

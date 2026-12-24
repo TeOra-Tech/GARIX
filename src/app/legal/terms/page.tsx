@@ -14,7 +14,7 @@ export default function TermsPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-20">
       <h1 className="font-display text-4xl font-bold">Terms of service</h1>
-      <p className="mt-3 text-sm text-paper/70">Last updated: July 2026 · Applies to garix.ie</p>
+      <p className="mt-3 text-sm text-paper/70">Last updated: December 2026 · Applies to garix.ie</p>
 
       <p className="mt-6 text-paper/80">
         Garix is a marketplace that connects vehicle owners (&ldquo;customers&rdquo;) with
@@ -37,6 +37,19 @@ export default function TermsPage() {
           per person; a garage account must be operated by someone authorised to act for the
           business. We may suspend accounts that break these terms, abuse other users, or attempt
           to manipulate reviews or the quoting system.
+        </p>
+      </S>
+
+      <S title="Garage verification">
+        <p>
+          New garages must be verified, as a company or a sole trader, before they can quote. Garages
+          that have passed show a &ldquo;Verified garage&rdquo; badge; garages that joined earlier are
+          being asked to verify too. If a garage changes owner, the new owner must verify again.
+        </p>
+        <p>
+          We do not check garages&rsquo; insurance. Garages are responsible for holding suitable
+          cover; ask the garage to show you its cover if this matters to you. Verification is not a
+          guarantee of a garage&rsquo;s work.
         </p>
       </S>
 

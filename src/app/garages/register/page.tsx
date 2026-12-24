@@ -27,9 +27,14 @@ export default function RegisterGaragePage() {
       </p>
       <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">Register your garage</h1>
       <p className="mt-3 text-paper/70">
-        Free to register. Once our team verifies your details, matching repair requests
-        in your radius land in your feed and you quote for the jobs you want —
+        Free to register. Once our team has verified you, matching repair requests from the
+        counties you serve land in your feed and you quote for the jobs you want —
         2 credits per quote, 1 credit is &euro;1.
+      </p>
+      <p className="mt-3 text-paper/70">
+        <strong className="text-paper">Step 1 of 2.</strong> Next, you choose company or sole trader and
+        upload your documents, so have proof of address and a photo of your premises or work van ready.
+        Sole traders also need photo ID and proof of the business name.
       </p>
 
       {authState === 'checking' && <p className="mt-10 text-paper/70">Checking your account…</p>}
@@ -64,12 +69,12 @@ export default function RegisterGaragePage() {
           )}
           <GarageForm
             requirePoint
-            submitLabel="Register garage — free"
+            submitLabel="Register and continue"
             pending={create.isPending}
             serverError={create.isError ? 'Could not register the garage. Check the form and try again.' : null}
             onSubmit={(data) =>
               create.mutate(data, {
-                onSuccess: (garage) => router.push(`/dashboard/garages/${garage.id}/profile?registered=1`),
+                onSuccess: (garage) => router.push(`/dashboard/garages/${garage.id}/verification`),
               })
             }
           />

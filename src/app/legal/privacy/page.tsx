@@ -16,7 +16,7 @@ export default function PrivacyPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-20">
       <h1 className="font-display text-4xl font-bold">Privacy policy</h1>
-      <p className="mt-3 text-sm text-paper/70">Last updated: July 2026 · Applies to garix.ie</p>
+      <p className="mt-3 text-sm text-paper/70">Last updated: December 2026 · Applies to garix.ie</p>
 
       <p className="mt-6 text-paper/80">
         Garix connects vehicle owners with mechanic garages across Ireland. This policy explains
@@ -36,18 +36,39 @@ export default function PrivacyPage() {
         </p>
         <p>
           <span className="font-medium text-paper">Garage business data</span> — for garage owners:
-          business name, premises address, services, certifications, and credit transactions.
+          business name, premises address, counties served, services, certifications, and credit
+          transactions.
+        </p>
+        <p>
+          <span className="font-medium text-paper">Garage verification data</span> — whether the
+          garage is a company or a sole trader, its CRO number or business name, its VAT number if
+          registered, proof of address, and a photo of the premises or work van. Sole traders also
+          give proof of business name and a copy of their photo ID. Only the person who uploaded
+          these documents and our administrators can open them. Customers see only a
+          &ldquo;Verified garage&rdquo; badge. We do not collect insurance documents.
+        </p>
+        <p>
+          <span className="font-medium text-paper">Device and security data</span> — a push token if
+          you allow notifications in the Garix app, and the IP address and browser signals used to
+          block bots when you sign in or sign up.
         </p>
         <p>
           <span className="font-medium text-paper">Payments</span> — credit purchases are processed
-          by Stripe. We never see or store your card number; we keep a record of the transaction.
+          by Stripe. We never see or store your card number; we keep a record of the transaction. If
+          you start a purchase in the Garix app, we report it to Apple or Google as their store rules
+          require (a purchase token, product, amount and date, not your name or contact details).
         </p>
       </S>
 
       <S title="Why we process it">
         <p>
-          To run the marketplace (contract performance): matching your requests with nearby garages,
-          delivering quotes and messages, processing credit purchases, and publishing verified reviews.
+          Legal obligation: checking who garages are, as EU law (the Digital Services Act) requires of
+          online marketplaces.
+        </p>
+        <p>
+          To run the marketplace (contract performance): showing your requests to garages
+          that serve your county, delivering quotes, messages and notifications, processing credit
+          purchases, and publishing verified reviews.
         </p>
         <p>
           With your consent: marketing emails (only if you opted in at registration — you can
@@ -70,7 +91,8 @@ export default function PrivacyPage() {
         </p>
         <p>
           Service providers acting for us: Supabase (EU hosting), Stripe (payments), Resend (email),
-          Twilio (SMS), Google Maps / OpenStreetMap (location search). We do not sell personal data.
+          Twilio (SMS), Google Maps / OpenStreetMap (location search), Expo, Apple and Google (phone
+          notifications), and Cloudflare (bot check at sign-in). We do not sell personal data.
         </p>
       </S>
 
@@ -84,6 +106,11 @@ export default function PrivacyPage() {
             here&rsquo;s how
           </Link>
           .
+        </p>
+        <p>
+          Garage verification data is kept while the garage is on Garix and for six months afterwards.
+          The copy of a sole trader&rsquo;s photo ID is deleted as soon as we approve or reject the
+          garage; we keep only a record that it was checked.
         </p>
       </S>
 

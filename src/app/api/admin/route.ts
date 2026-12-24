@@ -1,13 +1,24 @@
 import { NextResponse } from 'next/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
-import type { Database } from '@/types/database';
+import type { Database, Tables } from '@/types/database';
 
 const actionSchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('garage_status'),
     garageId: z.string().uuid(),
     status: z.enum(['active', 'rejected', 'suspended']),
+  }),
+  z.object({
+    action: z.literal('review_verification'),
+    garageId: z.string().uuid(),
+    decision: z.enum(['approved', 'more_info', 'rejected']),
+    note: z.string().trim().max(1000),
+    checks: z.array(z.string().max(40)).max(10),
+  }),
+  z.object({
+    action: z.literal('delete_verification_files'),
+    garageId: z.string().uuid(),
   }),
   z.object({
     action: z.literal('adjust_credits'),
@@ -30,8 +41,8 @@ const actionSchema = z.discriminatedUnion('action', [
 const STATUS_NOTIFICATIONS = {
   active: {
     type: 'garage_approved',
-    title: 'Your garage is live',
-    body: 'Verification complete — matching repair requests now appear in your feed.',
+    title: 'Your garage is active again',
+    body: 'Matching repair requests now appear in your feed.',
   },
   rejected: {
     type: 'garage_rejected',
@@ -44,6 +55,21 @@ const STATUS_NOTIFICATIONS = {
     body: 'Your garage has been suspended. Contact support.',
   },
 } as const;
+
+/** Removes the files, then their rows, so a file is never left without a record of it. */
+async function deleteVerificationFiles(
+  service: ReturnType<typeof createSupabaseClient<Database>>,
+  docs: Tables<'garage_verification_documents'>[],
+): Promise<boolean> {
+  if (!docs.length) return true;
+  const files = await service.storage.from('garage-verification').remove(docs.map((d) => d.storage_path));
+  if (files.error) {
+    console.error('verification file deletion failed', { message: files.error.message });
+    return false;
+  }
+  const { error } = await service.from('garage_verification_documents').delete().in('id', docs.map((d) => d.id));
+  return !error;
+}
 
 /**
  * Admin operations that need the service role: status transitions with
@@ -86,18 +112,16 @@ export async function POST(request: Request) {
   if (body.action === 'garage_status') {
     const { data: garage } = await service
       .from('garages')
-      .select('id, status, owner_id, name')
+      .select('id, status, owner_id, name, approved_at')
       .eq('id', body.garageId)
       .single();
     if (!garage) return NextResponse.json({ error: 'GARAGE_NOT_FOUND' }, { status: 404 });
+    // Only a garage that was approved before can be switched back on here.
+    if (body.status === 'active' && !garage.approved_at) {
+      return NextResponse.json({ error: 'NOT_VERIFIED' }, { status: 409 });
+    }
 
-    const { error } = await service
-      .from('garages')
-      .update({
-        status: body.status,
-        ...(body.status === 'active' ? { approved_at: new Date().toISOString(), approved_by: user.id } : {}),
-      })
-      .eq('id', body.garageId);
+    const { error } = await service.from('garages').update({ status: body.status }).eq('id', body.garageId);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
     const n = STATUS_NOTIFICATIONS[body.status];
@@ -116,6 +140,38 @@ export async function POST(request: Request) {
       before_state: { status: garage.status },
       after_state: { status: body.status },
     });
+    return NextResponse.json({ ok: true });
+  }
+
+  if (body.action === 'review_verification') {
+    const { data: files, error } = await service.rpc('review_garage_verification', {
+      p_garage_id: body.garageId,
+      p_admin_id: user.id,
+      p_decision: body.decision,
+      p_note: body.note,
+      p_checks: body.checks,
+    });
+    if (error) return NextResponse.json({ error: error.message }, { status: error.code === 'P0001' ? 409 : 500 });
+    // The decision stands even if this fails: the admin page then offers to delete the files again.
+    return NextResponse.json({ ok: true, filesDeleted: await deleteVerificationFiles(service, files ?? []) });
+  }
+
+  if (body.action === 'delete_verification_files') {
+    const { data: decided } = await service
+      .from('garage_verifications')
+      .select('garage_id')
+      .eq('garage_id', body.garageId)
+      .in('status', ['approved', 'rejected'])
+      .maybeSingle();
+    if (!decided) return NextResponse.json({ error: 'NOT_DECIDED' }, { status: 409 });
+    const { data: files } = await service
+      .from('garage_verification_documents')
+      .select('*')
+      .eq('garage_id', body.garageId)
+      .eq('kind', 'photo_id');
+    if (!(await deleteVerificationFiles(service, files ?? []))) {
+      return NextResponse.json({ error: 'DELETE_FAILED' }, { status: 500 });
+    }
     return NextResponse.json({ ok: true });
   }
 

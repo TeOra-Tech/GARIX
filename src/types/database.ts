@@ -1482,6 +1482,116 @@ export type Database = {
           },
         ]
       }
+      garage_verification_documents: {
+        Row: {
+          created_at: string
+          file_name: string
+          garage_id: string
+          id: string
+          kind: string
+          storage_path: string
+          uploaded_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          file_name: string
+          garage_id: string
+          id?: string
+          kind: string
+          storage_path: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          file_name?: string
+          garage_id?: string
+          id?: string
+          kind?: string
+          storage_path?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "garage_verification_documents_garage_id_fkey"
+            columns: ["garage_id"]
+            isOneToOne: false
+            referencedRelation: "garages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "garage_verification_documents_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      garage_verifications: {
+        Row: {
+          business_name: string | null
+          business_type: string
+          checks: string[]
+          created_at: string
+          cro_number: string | null
+          garage_id: string
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          submitted_at: string
+          updated_at: string
+          vat_number: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          business_name?: string | null
+          business_type: string
+          checks?: string[]
+          created_at?: string
+          cro_number?: string | null
+          garage_id: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          vat_number?: string | null
+        }
+        Update: {
+          business_name?: string | null
+          business_type?: string
+          checks?: string[]
+          created_at?: string
+          cro_number?: string | null
+          garage_id?: string
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_at?: string
+          updated_at?: string
+          vat_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "garage_verifications_garage_id_fkey"
+            columns: ["garage_id"]
+            isOneToOne: true
+            referencedRelation: "garages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "garage_verifications_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "user_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       garages: {
         Row: {
           approved_at: string | null
@@ -1508,6 +1618,7 @@ export type Database = {
           slug: string
           status: Database["public"]["Enums"]["garage_status"]
           updated_at: string
+          verified_at: string | null
           website: string | null
           years_in_business: number | null
         }
@@ -1537,6 +1648,7 @@ export type Database = {
           slug: string
           status?: Database["public"]["Enums"]["garage_status"]
           updated_at?: string
+          verified_at?: string | null
           website?: string | null
           years_in_business?: number | null
         }
@@ -1565,6 +1677,7 @@ export type Database = {
           slug?: string
           status?: Database["public"]["Enums"]["garage_status"]
           updated_at?: string
+          verified_at?: string | null
           website?: string | null
           years_in_business?: number | null
         }
@@ -4298,6 +4411,30 @@ export type Database = {
         Args: { p_accept: boolean; p_transfer_id: string }
         Returns: undefined
       }
+      review_garage_verification: {
+        Args: {
+          p_admin_id: string
+          p_checks?: string[]
+          p_decision: string
+          p_garage_id: string
+          p_note?: string
+        }
+        Returns: {
+          created_at: string
+          file_name: string
+          garage_id: string
+          id: string
+          kind: string
+          storage_path: string
+          uploaded_by: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "garage_verification_documents"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       search_garages: {
         Args: {
           p_category?: string
@@ -4920,6 +5057,16 @@ export type Database = {
         Args: { geom: unknown; move: number; wrap: number }
         Returns: unknown
       }
+      submit_garage_verification: {
+        Args: {
+          p_business_name?: string
+          p_business_type: string
+          p_cro_number?: string
+          p_garage_id: string
+          p_vat_number?: string
+        }
+        Returns: undefined
+      }
       unlockrows: { Args: { "": string }; Returns: number }
       update_my_request: {
         Args: {
@@ -4950,6 +5097,7 @@ export type Database = {
         }
         Returns: string
       }
+      verification_editable: { Args: { g: string }; Returns: boolean }
       won_request: { Args: { req: string }; Returns: boolean }
     }
     Enums: {

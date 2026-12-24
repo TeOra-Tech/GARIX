@@ -55,7 +55,7 @@ export default function GarageRequestFeedPage() {
 
       {garage.data && !isActive && (
         <p className="rounded-lg border border-warning/40 bg-warning/10 p-4 text-sm text-warning">
-          Your garage is awaiting verification — the request feed opens once it&rsquo;s approved.
+          The request feed opens once we&rsquo;ve verified and approved your garage.
         </p>
       )}
 

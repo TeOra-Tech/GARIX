@@ -170,6 +170,8 @@ function QuoteCard({
   const [confirming, setConfirming] = useState(false);
   const g = quote.garages;
   const expired = new Date(quote.valid_until) < new Date();
+  // Carries the request id so the profile can link straight back to these quotes.
+  const profileHref = g ? `/garages/${g.slug}?request=${quote.request_id}` : null;
 
   return (
     <li
@@ -182,8 +184,8 @@ function QuoteCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            {g ? (
-              <Link href={`/garages/${g.slug}`} className="font-display text-lg font-semibold hover:text-volt-bright">
+            {g && profileHref ? (
+              <Link href={profileHref} className="font-display text-lg font-semibold hover:text-volt-bright">
                 {g.name}
               </Link>
             ) : (
@@ -313,6 +315,11 @@ function QuoteCard({
         )}
         {(quote.status === 'submitted' || accepted) && (
           <MessageGarageButton requestId={quote.request_id} garageId={quote.garage_id} />
+        )}
+        {g && profileHref && (
+          <Link href={profileHref} className="btn-ghost !px-4 !py-2 text-sm" aria-label={`View ${g.name}’s profile`}>
+            View profile
+          </Link>
         )}
       </div>
     </li>

@@ -41,7 +41,7 @@ How it works
 • Message garages to ask questions, then accept the quote that suits you.
 
 Why Garix
-• Every garage is verified before it can quote.
+• New garages are verified before they can quote.
 • Reviews come only from customers who completed a job through Garix.
 • Quotes are labelled Cheapest, Fastest and Best value to help you choose.
 • Free for car owners. You pay the garage directly, never Garix.
