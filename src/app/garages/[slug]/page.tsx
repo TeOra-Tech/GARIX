@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { WEEK_DAYS, DAY_LABELS } from '@/lib/validation/garage';
 import { cn } from '@/lib/utils';
@@ -33,10 +34,14 @@ function Stars({ rating }: { rating: number }) {
 
 export default async function GarageProfilePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ request?: string | string[] }>;
 }) {
   const { slug } = await params;
+  // Set when a customer opens the profile from their quotes.
+  const fromRequest = z.string().uuid().safeParse((await searchParams).request);
   const supabase = await createClient();
 
   // RLS scopes visibility: everyone sees active garages; owners/admins also see their own.
@@ -62,6 +67,15 @@ export default async function GarageProfilePage({
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-12">
+      {fromRequest.success && (
+        <Link
+          href={`/dashboard/requests/${fromRequest.data}`}
+          prefetch={false}
+          className="mb-6 inline-block text-sm text-paper/70 hover:text-volt-bright"
+        >
+          &larr; Back to your quotes
+        </Link>
+      )}
       {garage.status !== 'active' && (
         <p className="mb-8 rounded-lg border border-signal/40 bg-signal/10 p-4 text-sm text-signal-soft">
           This profile is awaiting verification and is only visible to you.
