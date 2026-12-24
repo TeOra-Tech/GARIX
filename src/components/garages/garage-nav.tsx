@@ -19,6 +19,7 @@ const TABS = [
   { path: '/reviews', label: 'Reviews' },
   { path: '/plan', label: 'Plan' },
   { path: '/profile', label: 'Public profile' },
+  { path: '/verification', label: 'Verification' },
 ];
 
 export function GarageNav({ garageId }: { garageId: string }) {

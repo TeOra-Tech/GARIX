@@ -20,3 +20,12 @@ export function STATUS_BADGE(status: string) {
     </span>
   );
 }
+
+/** Shown once Garix has checked the garage's documents (garages.verified_at). */
+export function VerifiedBadge() {
+  return (
+    <span className="shrink-0 rounded-full border border-success/50 bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">
+      ✓ Verified garage
+    </span>
+  );
+}

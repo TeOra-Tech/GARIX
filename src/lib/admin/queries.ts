@@ -34,7 +34,7 @@ export function usePlatformStats() {
       const [users, garages, pending, requests, quotes, payments] = await Promise.all([
         supabase.from('user_profiles').select('id', head),
         supabase.from('garages').select('id', head).eq('status', 'active'),
-        supabase.from('garages').select('id', head).in('status', ['pending_verification', 'pending_approval']),
+        supabase.from('garage_verifications').select('garage_id', head).eq('status', 'submitted'),
         supabase.from('service_requests').select('id', head),
         supabase.from('quotes').select('id', head),
         supabase.from('payments').select('amount_eur').eq('status', 'succeeded'),
@@ -57,7 +57,14 @@ export type AdminGarage = Tables<'garages'> & {
   user_profiles: { full_name: string; email: string } | null;
   credit_wallets: { balance: number } | null;
   garage_subscriptions: { status: string; current_period_end: string | null; stripe_subscription_id: string | null } | null;
+  garage_verifications: Tables<'garage_verifications'> | null;
+  garage_verification_documents: Tables<'garage_verification_documents'>[];
+  garage_certifications: Tables<'garage_certifications'>[];
+  garage_locations: Pick<Tables<'garage_locations'>, 'line1' | 'line2' | 'town' | 'county' | 'eircode' | 'is_primary'>[];
 };
+
+/** Filter value for garages whose documents are waiting for a decision. */
+export const TO_VERIFY = 'to_verify';
 
 export function useAdminGarages(statusFilter: string | null) {
   return useQuery({
@@ -67,11 +74,14 @@ export function useAdminGarages(statusFilter: string | null) {
         .from('garages')
         .select(
           '*, user_profiles!garages_owner_id_fkey(full_name, email), credit_wallets(balance), ' +
-            'garage_subscriptions(status, current_period_end, stripe_subscription_id)',
+            'garage_subscriptions(status, current_period_end, stripe_subscription_id), ' +
+            `garage_verifications${statusFilter === TO_VERIFY ? '!inner' : ''}(*), garage_verification_documents(*), ` +
+            'garage_certifications(*), garage_locations(line1, line2, town, county, eircode, is_primary)',
         )
         .order('created_at', { ascending: false })
         .limit(100);
-      if (statusFilter) q = q.eq('status', statusFilter as Tables<'garages'>['status']);
+      if (statusFilter === TO_VERIFY) q = q.eq('garage_verifications.status', 'submitted');
+      else if (statusFilter) q = q.eq('status', statusFilter as Tables<'garages'>['status']);
       const { data, error } = await q;
       if (error) throw error;
       return data as unknown as AdminGarage[];
@@ -85,6 +95,34 @@ export function useGarageStatusAction() {
     mutationFn: (input: { garageId: string; status: 'active' | 'rejected' | 'suspended' }) =>
       adminApi({ action: 'garage_status', ...input }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
+  });
+}
+
+export function useReviewVerification() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { garageId: string; decision: 'approved' | 'more_info' | 'rejected'; note: string; checks: string[] }) =>
+      adminApi({ action: 'review_verification', ...input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
+  });
+}
+
+export function useDeleteVerificationFiles() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { garageId: string }) => adminApi({ action: 'delete_verification_files', ...input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin'] }),
+  });
+}
+
+export function useSetCertificationVerified() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, verified }: { id: string; verified: boolean }) => {
+      const { error } = await createClient().from('garage_certifications').update({ verified }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'garages'] }),
   });
 }
 

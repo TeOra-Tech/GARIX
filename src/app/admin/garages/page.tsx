@@ -7,13 +7,16 @@ import {
   useAdminGarages,
   useAdjustCredits,
   useGarageStatusAction,
+  TO_VERIFY,
   type AdminGarage,
 } from '@/lib/admin/queries';
+import { VerificationReview } from '@/components/admin/verification-review';
 import { inputCls } from '@/components/auth/field';
 import { cn } from '@/lib/utils';
 
 const FILTERS = [
   { value: null, label: 'All' },
+  { value: TO_VERIFY, label: 'To verify' },
   { value: 'pending_verification', label: 'Pending' },
   { value: 'active', label: 'Active' },
   { value: 'suspended', label: 'Suspended' },
@@ -112,13 +115,14 @@ function GaragesAdmin() {
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2">
-              {g.status !== 'active' && (
+              {/* First approval goes through the document check below. */}
+              {g.approved_at && g.status !== 'active' && (
                 <button type="button" className="btn-primary !px-4 !py-2 text-sm" disabled={statusAction.isPending}
                   onClick={() => statusAction.mutate({ garageId: g.id, status: 'active' })}>
-                  Approve
+                  Reactivate
                 </button>
               )}
-              {(g.status === 'pending_verification' || g.status === 'pending_approval') && (
+              {!g.garage_verifications && (g.status === 'pending_verification' || g.status === 'pending_approval') && (
                 <button type="button" className="btn-ghost !border-signal/50 !px-4 !py-2 text-sm text-signal-soft"
                   disabled={statusAction.isPending}
                   onClick={() => statusAction.mutate({ garageId: g.id, status: 'rejected' })}>
@@ -137,6 +141,7 @@ function GaragesAdmin() {
               <p role="alert" className="mt-2 text-sm text-danger">Action failed — try again.</p>
             )}
 
+            <VerificationReview garage={g} />
             <CreditAdjuster garage={g} />
           </li>
         ))}

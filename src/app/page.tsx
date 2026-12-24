@@ -7,14 +7,14 @@ import { CookieSettingsButton } from '@/components/consent/cookie-consent';
 
 const customerSteps = [
   { title: 'Tell us what’s wrong', body: 'Add your vehicle by reg number, describe the fault, attach photos or a video. Two minutes, no phone calls.' },
-  { title: 'Garages come to you', body: 'Verified garages within range are notified and bid for your job with itemised quotes.' },
+  { title: 'Garages come to you', body: 'Garages that serve your county are notified and bid for your job with itemised quotes.' },
   { title: 'Compare like-for-like', body: 'Every quote shows labour, parts, and the full Irish VAT breakdown — 13.5% on labour, 23% on parts. No surprises at the counter.' },
   { title: 'Book, chat, review', body: 'Accept the quote that suits you, message the garage directly, and leave a verified review when the job’s done.' },
 ];
 
 const garageSteps = [
-  { title: 'Register free', body: 'Set up your profile with services, photos, opening hours, and service radius. Verification keeps the marketplace trusted.' },
-  { title: 'Quote the jobs you want', body: 'Get notified when matching requests land in your radius. Submit a quote for 2 credits — 1 credit is €1, no subscriptions required.' },
+  { title: 'Register free', body: 'Set up your profile with services, photos, opening hours, and the counties you serve. Verification keeps the marketplace trusted.' },
+  { title: 'Quote the jobs you want', body: 'Get notified when matching requests are posted in your counties. Submit a quote for 2 credits — 1 credit is €1, no subscriptions required.' },
   { title: 'Win work, build reputation', body: 'Verified reviews from completed jobs only. Your rating, response time, and completed-job count do the marketing.' },
 ];
 

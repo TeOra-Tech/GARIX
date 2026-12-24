@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { WEEK_DAYS, DAY_LABELS } from '@/lib/validation/garage';
 import { cn } from '@/lib/utils';
+import { VerifiedBadge } from '@/components/garages/status-badge';
 import { ReportButton } from '@/components/reports/report-button';
 
 export async function generateMetadata({
@@ -103,7 +104,8 @@ export default async function GarageProfilePage({
             )}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {garage.verified_at && <VerifiedBadge />}
           {garage.is_ev_specialist && (
             <span className="rounded-full border border-volt/50 px-3 py-1 text-xs text-volt-bright">EV specialist</span>
           )}

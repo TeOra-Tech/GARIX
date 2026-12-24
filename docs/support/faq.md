@@ -29,8 +29,7 @@ You can contact us at support@garix.ie.
 - Also asked as: company, owner, who are you, contact details, address
 
 ### 1.3 Where does Garix work?
-Garix works across Ireland. When you post a request, it goes to verified garages within range of the
-town and county you give.
+Garix works across Ireland. When you post a request, it goes to garages that serve the county you give.
 - Also asked as: area, location, Northern Ireland, UK, which counties, near me
 
 ### 1.4 Is Garix free?
@@ -46,10 +45,11 @@ Businesses pay for Garix for Business. Car owners pay nothing to Garix.
 - Also asked as: business model, commission, who pays, hidden fees
 
 ### 1.6 How are garages checked?
-Every garage is checked by our team before it can quote. We verify the business details it gives us —
-for example the company name and number on the CRO register, VAT number, address and contact details.
-Garages can also show certifications on their profile. Reviews come only from customers who completed
-a job through Garix.
+Before a new garage can quote, our team checks the business details and documents it sends us: its company
+number or business name, its VAT number if it has one, proof of address and a photo of the premises or work
+van. Sole traders also show photo ID. Garages that have passed show a **Verified garage** badge on their
+profile. We don't check insurance, so ask the garage if you want to see its cover. Reviews come only from
+customers who completed a job through Garix.
 - Link: /legal (Marketplace transparency notice)
 - Also asked as: verified, trusted, safe, vetted, approved, legit, background check
 
@@ -66,7 +66,7 @@ on garix.ie and everything is there: your vehicles, requests, quotes and message
 ### 2.1 How do I get quotes for a repair?
 Create a free account, then tap **Get quotes for a repair**. Choose your vehicle, pick the type of
 repair, describe the problem (photos help), say how urgent it is, and give your town and county. When
-you post it, verified garages nearby are notified and can send you quotes.
+you post it, garages that serve your county and do that type of work are notified and can send you quotes.
 - Link: /dashboard/requests/new
 - Also asked as: post a request, get a quote, book a repair, find a mechanic, how to start
 
@@ -88,7 +88,7 @@ photos. A photo of a warning light or the damage helps garages quote accurately.
 - Also asked as: upload, attach, picture, image, video, file size
 
 ### 2.5 Who can see my request?
-Only verified garages in range see it, so they can quote. They see the description, the type of repair,
+Only approved garages that serve your county see it, so they can quote. They see the description, the type of repair,
 your vehicle (make, model and year), your town and county, and any photos. They don't see your name,
 address, email or phone number. A garage only gets your details if you message them or go ahead with
 the job.
@@ -102,7 +102,8 @@ date is shown on your request.
 - Also asked as: how long, when, waiting, no quotes yet, response time
 
 ### 2.7 How many quotes will I get?
-There's no fixed number. Any verified garage in range that does that type of work can send you a quote.
+There's no fixed number. Any approved garage that serves your county and does that type of work can
+send you a quote.
 - Also asked as: number of quotes, more quotes, only one quote
 
 ### 2.8 How do I compare quotes?
@@ -337,8 +338,9 @@ more than 3 until you subscribe again.
 
 ### 6.1 How do I register my garage?
 It's free. On garix.ie, go to **For garages** and register; in the app, choose **Garage** when you create
-your account (or **Account → Register a garage**). Add your business details, address, the services you
-offer and how far you'll travel. You can add opening hours, photos and certifications on garix.ie.
+your account (or **Account → Register a garage**). Add your business details, address, the counties you serve and the services you offer, including
+**Mobile mechanic / call-out** if you travel to customers. Then choose company or sole trader and upload
+your documents on garix.ie so we can verify you.
 - Link: /garages/register
 - Also asked as: join, sign up garage, list my garage, become a partner, mechanic sign up
 
@@ -348,12 +350,18 @@ No. Registering and having a profile is free, on the Basic plan. You only pay wh
 - Also asked as: joining fee, free for garages, listing fee, cost to join
 
 ### 6.3 What do you check before a garage can quote?
-We verify your business, as online marketplaces must under EU law: your business registration (CRO or
-registered business name), VAT number if you're registered, address and contact details, and the identity
-of the person registering. You also need suitable insurance: public liability, employer's liability if you
-have employees, and motor trade insurance for the work you do.
+It depends on your business type.
+
+**Company:** your CRO company number or registered business name, proof of address, and a photo of your
+premises.
+
+**Sole trader:** proof of your business name, your photo ID, proof of address, and a photo of your premises.
+
+Both give a VAT number if registered. Mobile mechanics can send a photo of their work van instead of
+premises. Upload everything on your garage's **Verification** page on garix.ie. Only our team can see your
+documents, and we delete the copy of your photo ID once we've made a decision.
 - Link: /legal (Garage agreement)
-- Also asked as: verification, documents, requirements, insurance, approval, what do you need
+- Also asked as: verification, documents, requirements, approval, what do you need, company, sole trader, photo id, proof of address, vat, cro
 
 ### 6.4 How long does verification take?
 Usually within 3 working days of receiving everything we need. We'll let you know as soon as your garage
@@ -448,7 +456,8 @@ receipt from Stripe for each payment.
 ## 8. Garages: quoting and jobs
 
 ### 8.1 Which requests will I see?
-Your **Request feed** shows open requests within your service radius that match the services you offer.
+Your **Request feed** shows open requests from the counties you serve. We notify you of new ones that match
+the services you offer.
 You only see them once your garage is verified. You'll get a notification when a new request arrives.
 - Also asked as: request feed, no requests, see jobs, leads, radius, which jobs
 

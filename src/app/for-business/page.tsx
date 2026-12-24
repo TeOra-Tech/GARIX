@@ -10,7 +10,7 @@ const FEATURES = [
   { title: 'Unlimited vehicles', body: 'Add every vehicle in your fleet — no 3-vehicle cap. You pay €5 per vehicle per month.' },
   { title: 'Digital service history', body: 'Keep engine, gearbox, parts, mileage, warranty and interval records for every vehicle.' },
   { title: 'Maintenance reminders', body: 'NCT, tax, insurance, oil and service reminders per vehicle, so nothing slips through.' },
-  { title: 'One place for quotes', body: 'Post repair requests and compare VAT-itemised quotes from verified garages — same as individual accounts.' },
+  { title: 'One place for quotes', body: 'Post repair requests and compare VAT-itemised quotes from garages across Ireland — same as individual accounts.' },
 ];
 
 export default function ForBusinessPage() {
