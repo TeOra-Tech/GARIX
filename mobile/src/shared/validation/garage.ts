@@ -51,6 +51,8 @@ export const garageSchema = z.object({
     .int()
     .min(1, 'Radius must be at least 1 km')
     .max(500, 'Radius can be at most 500 km'),
+  /** Counties whose requests the garage sees and is alerted about. */
+  serviceCounties: z.array(z.enum(IRISH_COUNTIES)).min(1, 'Pick at least one county you serve'),
   isEvSpecialist: z.boolean().default(false),
   offersCollection: z.boolean().default(false),
   openingHours: openingHoursSchema,

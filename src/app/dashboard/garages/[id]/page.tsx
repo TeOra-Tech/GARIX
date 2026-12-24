@@ -33,7 +33,7 @@ export default function GarageRequestFeedPage() {
   const { id } = useParams<{ id: string }>();
   const garage = useOwnedGarage(id);
   const isActive = garage.data?.status === 'active';
-  const feed = useOpenRequestsFeed(isActive);
+  const feed = useOpenRequestsFeed(isActive ? garage.data?.service_counties : undefined);
   const myQuotes = useMyGarageQuotes(garage.data?.id);
   const wallet = useWallet(garage.data?.id);
   const costs = useQuoteCosts();
@@ -105,13 +105,20 @@ export default function GarageRequestFeedPage() {
             </div>
           )}
 
+          <p className="mt-6 text-sm text-paper/70">
+            Showing requests in {garage.data?.service_counties.join(', ') || 'no counties yet'}.{' '}
+            <Link href={`/dashboard/garages/${id}/profile#counties`} className="text-volt-bright hover:underline">
+              Change counties
+            </Link>
+          </p>
+
           {feed.isPending && <p className="mt-8 text-paper/70">Loading open requests…</p>}
           {feed.isError && (
             <p role="alert" className="mt-8 text-danger">Could not load the feed. Refresh to try again.</p>
           )}
           {feed.data?.length === 0 && (
             <p className="mt-8 rounded-hex border border-ink-line bg-ink-soft p-8 text-center text-paper/70">
-              No open requests right now — new ones appear here as customers post them.
+              No open requests in your counties right now — new ones appear here as customers post them.
             </p>
           )}
 

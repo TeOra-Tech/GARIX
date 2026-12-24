@@ -43,6 +43,7 @@ type FormState = {
   description: string;
   yearsInBusiness: string;
   serviceRadiusKm: string;
+  serviceCounties: string[];
   isEvSpecialist: boolean;
   offersCollection: boolean;
   line1: string;
@@ -66,6 +67,7 @@ function fromGarage(g?: GarageWithRelations): FormState {
     description: g?.description ?? '',
     yearsInBusiness: g?.years_in_business?.toString() ?? '',
     serviceRadiusKm: g?.service_radius_km?.toString() ?? '20',
+    serviceCounties: g?.service_counties ?? [],
     isEvSpecialist: g?.is_ev_specialist ?? false,
     offersCollection: g?.offers_collection ?? false,
     line1: loc?.line1 ?? '',
@@ -137,7 +139,9 @@ export function GarageForm({
     setForm((f) => ({
       ...f,
       town: p.town ?? f.town,
-      county: p.county && (IRISH_COUNTIES as readonly string[]).includes(p.county) ? p.county : f.county,
+      ...(p.county && (IRISH_COUNTIES as readonly string[]).includes(p.county)
+        ? { county: p.county, serviceCounties: f.serviceCounties.length ? f.serviceCounties : [p.county] }
+        : {}),
       lat: p.lat,
       lng: p.lng,
     }));
@@ -152,6 +156,15 @@ export function GarageForm({
       serviceCategoryIds: f.serviceCategoryIds.includes(id)
         ? f.serviceCategoryIds.filter((s) => s !== id)
         : [...f.serviceCategoryIds, id],
+    }));
+  }
+
+  function toggleCounty(county: string) {
+    setForm((f) => ({
+      ...f,
+      serviceCounties: f.serviceCounties.includes(county)
+        ? f.serviceCounties.filter((c) => c !== county)
+        : [...f.serviceCounties, county],
     }));
   }
 
@@ -182,6 +195,7 @@ export function GarageForm({
       description: form.description,
       yearsInBusiness: form.yearsInBusiness,
       serviceRadiusKm: form.serviceRadiusKm,
+      serviceCounties: form.serviceCounties,
       isEvSpecialist: form.isEvSpecialist,
       offersCollection: form.offersCollection,
       openingHours,
@@ -283,7 +297,11 @@ export function GarageForm({
           </Field>
           <Field label="County" htmlFor="gcounty" error={errors['address.county']}>
             <select id="gcounty" required className={inputCls} value={form.county}
-              onChange={(e) => set('county', e.target.value)}>
+              onChange={(e) => {
+                const county = e.target.value;
+                // Nothing chosen under "Counties you serve" yet: start with the garage's own county.
+                setForm((f) => ({ ...f, county, serviceCounties: f.serviceCounties.length || !county ? f.serviceCounties : [county] }));
+              }}>
               <option value="">Choose…</option>
               {IRISH_COUNTIES.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -325,6 +343,33 @@ export function GarageForm({
             ))}
           </ul>
         )}
+      </section>
+
+      <section id="counties" className="scroll-mt-24 space-y-4">
+        <h2 className="font-display text-xl font-semibold">Counties you serve</h2>
+        <p className="text-sm text-paper/70">
+          You only see, and get notified about, repair requests from the counties you tick.
+        </p>
+        {errors['serviceCounties'] && (
+          <p role="alert" className="text-sm text-danger">{errors['serviceCounties']}</p>
+        )}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+          {IRISH_COUNTIES.map((c) => (
+            <label
+              key={c}
+              className={cn(
+                'flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition',
+                form.serviceCounties.includes(c)
+                  ? 'border-volt bg-volt/10'
+                  : 'border-ink-line bg-ink-soft hover:border-volt/50',
+              )}
+            >
+              <input type="checkbox" className="h-4 w-4 accent-volt"
+                checked={form.serviceCounties.includes(c)} onChange={() => toggleCounty(c)} />
+              {c}
+            </label>
+          ))}
+        </div>
       </section>
 
       <section className="space-y-4">

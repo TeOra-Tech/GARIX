@@ -76,6 +76,8 @@ export default function GarageAccount() {
               View your public profile
             </Text>
           )}
+          <Row label="Counties you serve" value={garage.service_counties.join(', ') || 'None yet'} />
+          <Button title="Change counties" variant="secondary" onPress={() => router.push('/garage/counties')} />
           <Muted>Edit your services, opening hours and photos on garix.ie.</Muted>
         </Card>
       )}

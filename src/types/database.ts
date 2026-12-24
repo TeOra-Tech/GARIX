@@ -1503,6 +1503,7 @@ export type Database = {
           phone: string
           plan: string
           review_count: number
+          service_counties: string[]
           service_radius_km: number
           slug: string
           status: Database["public"]["Enums"]["garage_status"]
@@ -1531,6 +1532,7 @@ export type Database = {
           phone: string
           plan?: string
           review_count?: number
+          service_counties?: string[]
           service_radius_km?: number
           slug: string
           status?: Database["public"]["Enums"]["garage_status"]
@@ -1558,6 +1560,7 @@ export type Database = {
           phone?: string
           plan?: string
           review_count?: number
+          service_counties?: string[]
           service_radius_km?: number
           slug?: string
           status?: Database["public"]["Enums"]["garage_status"]

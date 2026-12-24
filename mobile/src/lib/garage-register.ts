@@ -44,6 +44,7 @@ export function useRegisterGarage() {
             description: d.description || null,
             years_in_business: d.yearsInBusiness,
             service_radius_km: d.serviceRadiusKm,
+            service_counties: d.serviceCounties,
             is_ev_specialist: d.isEvSpecialist,
             offers_collection: d.offersCollection,
             opening_hours: d.openingHours,

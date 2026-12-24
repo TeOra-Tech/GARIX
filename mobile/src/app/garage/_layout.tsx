@@ -27,6 +27,7 @@ export default function GarageLayout() {
         <Stack.Screen name="messages/[id]" options={{ title: 'Messages' }} />
         <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
         <Stack.Screen name="register" options={{ title: 'Register another garage' }} />
+        <Stack.Screen name="counties" options={{ title: 'Counties you serve' }} />
         <Stack.Screen name="bookings" options={{ title: 'Bookings' }} />
         <Stack.Screen name="customers" options={{ title: 'Customers' }} />
       </Stack>

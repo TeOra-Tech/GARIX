@@ -86,16 +86,17 @@ const FEED_SELECT =
   '*, vehicles(registration_number, year, make_text, model_text, fuel_type, vehicle_makes(name), vehicle_models(name)), ' +
   'service_category:repair_categories!service_requests_service_category_id_fkey(name), request_attachments(id)';
 
-/** Open marketplace requests — RLS scopes this to owners of active garages. */
-export function useOpenRequestsFeed(enabled: boolean) {
+/** Open requests in the counties this garage serves (RLS covers all the owner's garages together). */
+export function useOpenRequestsFeed(counties: string[] | undefined) {
   return useQuery({
-    queryKey: ['service_requests', 'feed'],
-    enabled,
+    queryKey: ['service_requests', 'feed', counties],
+    enabled: !!counties,
     queryFn: async (): Promise<FeedRequest[]> => {
       const { data, error } = await createClient()
         .from('service_requests')
         .select(FEED_SELECT)
         .in('status', ['open', 'quoted'])
+        .in('location_county', counties!)
         .order('created_at', { ascending: false })
         .limit(50);
       if (error) throw error;
