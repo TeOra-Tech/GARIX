@@ -9,7 +9,7 @@ import { CREDIT_DEFAULTS } from '@/shared/credits';
 import { quoteTotals, type QuoteData } from '@/shared/validation/quote';
 
 // ---------------------------------------------------------------- garages
-export type OwnedGarage = Pick<Tables<'garages'>, 'id' | 'name' | 'slug' | 'status' | 'plan' | 'avg_rating' | 'review_count'>;
+export type OwnedGarage = Pick<Tables<'garages'>, 'id' | 'name' | 'slug' | 'status' | 'plan' | 'avg_rating' | 'review_count' | 'service_counties'>;
 
 export function useMyGarages() {
   return useQuery({
@@ -17,11 +17,26 @@ export function useMyGarages() {
     queryFn: async (): Promise<OwnedGarage[]> => {
       const { data, error } = await supabase
         .from('garages')
-        .select('id, name, slug, status, plan, avg_rating, review_count')
+        .select('id, name, slug, status, plan, avg_rating, review_count, service_counties')
         .eq('owner_id', await currentUserId())
         .order('created_at');
       if (error) throw error;
       return data;
+    },
+  });
+}
+
+/** Saves the counties a garage takes jobs from (they decide its request feed and alerts). */
+export function useSaveServiceCounties(garageId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (counties: string[]) => {
+      const { error } = await supabase.from('garages').update({ service_counties: counties }).eq('id', garageId!).select('id').single();
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['garages'] });
+      qc.invalidateQueries({ queryKey: ['service_requests', 'feed'] });
     },
   });
 }
@@ -147,16 +162,17 @@ const FEED_SELECT =
   '*, vehicles(registration_number, year, make_text, model_text, fuel_type, vehicle_makes(name), vehicle_models(name)), ' +
   'service_category:repair_categories!service_requests_service_category_id_fkey(name), request_attachments(id)';
 
-/** Open marketplace requests — RLS limits this to owners of active garages. */
-export function useRequestFeed(enabled: boolean) {
+/** Open requests in the counties this garage serves (RLS covers all the owner's garages together). */
+export function useRequestFeed(counties: string[] | undefined) {
   return useQuery({
-    queryKey: ['service_requests', 'feed'],
-    enabled,
+    queryKey: ['service_requests', 'feed', counties],
+    enabled: !!counties,
     queryFn: async (): Promise<FeedRequest[]> => {
       const { data, error } = await supabase
         .from('service_requests')
         .select(FEED_SELECT)
         .in('status', ['open', 'quoted'])
+        .in('location_county', counties!)
         .order('created_at', { ascending: false })
         .limit(50);
       if (error) throw error;

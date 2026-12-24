@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useGarage } from '@/lib/garage-context';
 import {
@@ -25,7 +25,7 @@ const STATUS_COPY: Record<string, string> = {
 export default function GarageFeed() {
   const { garage, loading } = useGarage();
   const active = garage?.status === 'active';
-  const feed = useRequestFeed(active);
+  const feed = useRequestFeed(active ? garage.service_counties : undefined);
   const quotes = useGarageQuotes(garage?.id);
   const wallet = useWallet(garage?.id);
   const plansEnabled = usePlansEnabled().data ?? false;
@@ -71,9 +71,17 @@ export default function GarageFeed() {
         </Card>
       )}
 
+      {active && (
+        <Muted>
+          Showing requests in {garage.service_counties.join(', ') || 'no counties yet'}.{' '}
+          <Text accessibilityRole="link" onPress={() => router.push('/garage/counties')} style={{ fontFamily: fonts.medium, color: colors.navy }}>
+            Change counties
+          </Text>
+        </Muted>
+      )}
       {active && feed.isPending && <Loading label="Loading requests…" />}
       {feed.isError && <ErrorText>Could not load requests. Reopen the tab to retry.</ErrorText>}
-      {active && feed.data?.length === 0 && <Muted>No open requests right now. We’ll notify you when a new one is posted near you.</Muted>}
+      {active && feed.data?.length === 0 && <Muted>No open requests in your counties right now. We’ll notify you when a new one is posted.</Muted>}
       {feed.data?.map((r) => {
         const quoted = quotedIds.has(r.id);
         const vehicle = r.vehicles

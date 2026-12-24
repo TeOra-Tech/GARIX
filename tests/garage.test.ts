@@ -11,6 +11,7 @@ const base = {
   description: '',
   yearsInBusiness: '12',
   serviceRadiusKm: '25',
+  serviceCounties: ['Kildare', 'Dublin'],
   isEvSpecialist: false,
   offersCollection: true,
   openingHours: { mon: { open: '09:00', close: '18:00' }, sat: { open: '09:00', close: '13:00' } },
@@ -38,6 +39,12 @@ describe('garage schema', () => {
     expect(registerGarageSchema.safeParse({ ...base, serviceCategoryIds: [] }).success).toBe(false);
     expect(registerGarageSchema.safeParse({ ...base, serviceRadiusKm: '0' }).success).toBe(false);
     expect(registerGarageSchema.safeParse({ ...base, serviceRadiusKm: '900' }).success).toBe(false);
+  });
+
+  it('requires at least one real county to serve', () => {
+    expect(garageSchema.parse(base).serviceCounties).toEqual(['Kildare', 'Dublin']);
+    expect(garageSchema.safeParse({ ...base, serviceCounties: [] }).success).toBe(false);
+    expect(garageSchema.safeParse({ ...base, serviceCounties: ['Narnia'] }).success).toBe(false);
   });
 
   it('rejects UK-style phone numbers and bad URLs', () => {

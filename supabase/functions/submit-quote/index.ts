@@ -75,8 +75,8 @@ Deno.serve(async (req) => {
   if (garage.status !== 'active') return json({ error: 'GARAGE_NOT_ACTIVE' }, 403);
 
   // 2. Request must be open, and not the garage owner's own
-  // (every active garage sees every open request in its feed; the radius and services
-  // decide who is notified, not who may quote)
+  // (the counties a garage serves decide which requests it sees, and with its services
+  // which it is notified about; they don't limit who may quote)
   const { data: request } = await admin
     .from('service_requests').select('id, status, customer_id')
     .eq('id', requestId).single();

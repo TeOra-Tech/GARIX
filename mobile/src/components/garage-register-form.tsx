@@ -6,11 +6,12 @@ import { DEFAULT_OPENING_HOURS, geocodeAddress, useRegisterGarage } from '@/lib/
 import { registerGarageSchema } from '@/shared/validation/garage';
 import { IRISH_COUNTIES } from '@/shared/validation/auth';
 import { Body, Button, Card, Checkbox, ErrorText, H1, H2, Loading, Muted, Screen, SelectField, TextField } from '@/components/ui';
+import { CountyChecklist } from '@/components/county-checklist';
 import { space } from '@/lib/theme';
 
 type Form = {
   name: string; contactPerson: string; phone: string; email: string; website: string; description: string;
-  yearsInBusiness: string; serviceRadiusKm: string; isEvSpecialist: boolean; offersCollection: boolean;
+  yearsInBusiness: string; serviceRadiusKm: string; serviceCounties: string[]; isEvSpecialist: boolean; offersCollection: boolean;
   line1: string; line2: string; town: string; county: string; eircode: string; serviceCategoryIds: string[];
 };
 
@@ -24,7 +25,7 @@ export function GarageRegisterForm({ onRegistered }: { onRegistered: (garageId: 
   const register = useRegisterGarage();
   const [f, setF] = useState<Form>({
     name: '', contactPerson: profile?.full_name ?? '', phone: profile?.mobile_number ?? '', email: profile?.email ?? '',
-    website: '', description: '', yearsInBusiness: '', serviceRadiusKm: '20', isEvSpecialist: false, offersCollection: false,
+    website: '', description: '', yearsInBusiness: '', serviceRadiusKm: '20', serviceCounties: [], isEvSpecialist: false, offersCollection: false,
     line1: '', line2: '', town: '', county: '', eircode: '', serviceCategoryIds: [],
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -39,6 +40,7 @@ export function GarageRegisterForm({ onRegistered }: { onRegistered: (garageId: 
     const input = {
       name: f.name, contactPerson: f.contactPerson, phone: f.phone, email: f.email, website: f.website,
       description: f.description, yearsInBusiness: f.yearsInBusiness, serviceRadiusKm: f.serviceRadiusKm,
+      serviceCounties: f.serviceCounties,
       isEvSpecialist: f.isEvSpecialist, offersCollection: f.offersCollection, openingHours: DEFAULT_OPENING_HOURS,
       address: { line1: f.line1, line2: f.line2, town: f.town, county: f.county, eircode: f.eircode },
       lat: 53.35, lng: -6.26, // placeholder so the other fields validate first
@@ -92,7 +94,9 @@ export function GarageRegisterForm({ onRegistered }: { onRegistered: (garageId: 
       <TextField label="Address line 1" value={f.line1} onChangeText={(v) => set('line1', v)} autoComplete="street-address" error={errors['address.line1']} />
       <TextField label="Address line 2 (optional)" value={f.line2} onChangeText={(v) => set('line2', v)} />
       <TextField label="Town or city" value={f.town} onChangeText={(v) => set('town', v)} error={errors['address.town']} />
-      <SelectField label="County" value={f.county} onChange={(v) => set('county', v)}
+      <SelectField label="County" value={f.county}
+        // Nothing chosen under "Counties you serve" yet: start with the garage's own county.
+        onChange={(v) => setF((s) => ({ ...s, county: v, serviceCounties: s.serviceCounties.length ? s.serviceCounties : [v] }))}
         options={IRISH_COUNTIES.map((c) => ({ value: c, label: c }))} error={errors['address.county']} />
       <TextField label="Eircode (optional)" value={f.eircode} onChangeText={(v) => set('eircode', v)} autoCapitalize="characters" autoComplete="postal-code" error={errors['address.eircode']} />
       <Muted>We place your garage on the map from this address, so customers nearby can find you.</Muted>
@@ -102,6 +106,13 @@ export function GarageRegisterForm({ onRegistered }: { onRegistered: (garageId: 
         keyboardType="number-pad" error={errors['serviceRadiusKm']} />
       <Checkbox label="We specialise in electric and hybrid vehicles" checked={f.isEvSpecialist} onChange={(v) => set('isEvSpecialist', v)} />
       <Checkbox label="We offer vehicle collection" checked={f.offersCollection} onChange={(v) => set('offersCollection', v)} />
+
+      <Card>
+        <H2>Counties you serve</H2>
+        <Muted>You only see, and get notified about, repair requests from the counties you tick.</Muted>
+        <ErrorText>{errors['serviceCounties']}</ErrorText>
+        <CountyChecklist value={f.serviceCounties} onChange={(v) => set('serviceCounties', v)} />
+      </Card>
 
       <Card>
         <H2>Services you offer</H2>

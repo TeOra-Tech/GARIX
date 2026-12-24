@@ -1503,6 +1503,7 @@ export type Database = {
           phone: string
           plan: string
           review_count: number
+          service_counties: string[]
           service_radius_km: number
           slug: string
           status: Database["public"]["Enums"]["garage_status"]
@@ -1531,6 +1532,7 @@ export type Database = {
           phone: string
           plan?: string
           review_count?: number
+          service_counties?: string[]
           service_radius_km?: number
           slug: string
           status?: Database["public"]["Enums"]["garage_status"]
@@ -1558,6 +1560,7 @@ export type Database = {
           phone?: string
           plan?: string
           review_count?: number
+          service_counties?: string[]
           service_radius_km?: number
           slug?: string
           status?: Database["public"]["Enums"]["garage_status"]
@@ -4158,6 +4161,7 @@ export type Database = {
         Args: { p_to_email: string; p_vehicle_id: string }
         Returns: string
       }
+      ireland_counties: { Args: Record<PropertyKey, never>; Returns: string[] }
       is_active_garage_owner: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -4170,6 +4174,10 @@ export type Database = {
         Returns: boolean
       }
       mark_job_done: { Args: { p_request_id: string }; Returns: undefined }
+      my_service_counties: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       needs_terms_acceptance: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -4277,6 +4285,7 @@ export type Database = {
           similar_jobs_count: number
         }[]
       }
+      quoted_request: { Args: { req: string }; Returns: boolean }
       register_push_token: {
         Args: { p_platform: string; p_token: string }
         Returns: undefined
