@@ -4403,6 +4403,14 @@ export type Database = {
         Args: { p_platform: string; p_token: string }
         Returns: undefined
       }
+      respond_garage_transfer: {
+        Args: { p_accept: boolean; p_transfer_id: string }
+        Returns: undefined
+      }
+      respond_vehicle_transfer: {
+        Args: { p_accept: boolean; p_transfer_id: string }
+        Returns: undefined
+      }
       review_garage_verification: {
         Args: {
           p_admin_id: string
@@ -4411,25 +4419,21 @@ export type Database = {
           p_garage_id: string
           p_note?: string
         }
-        Returns: Tables<"garage_verification_documents">[]
-      }
-      submit_garage_verification: {
-        Args: {
-          p_business_name?: string
-          p_business_type: string
-          p_cro_number?: string
-          p_garage_id: string
-          p_vat_number?: string
+        Returns: {
+          created_at: string
+          file_name: string
+          garage_id: string
+          id: string
+          kind: string
+          storage_path: string
+          uploaded_by: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "garage_verification_documents"
+          isOneToOne: false
+          isSetofReturn: true
         }
-        Returns: undefined
-      }
-      respond_garage_transfer: {
-        Args: { p_accept: boolean; p_transfer_id: string }
-        Returns: undefined
-      }
-      respond_vehicle_transfer: {
-        Args: { p_accept: boolean; p_transfer_id: string }
-        Returns: undefined
       }
       search_garages: {
         Args: {
@@ -5053,6 +5057,16 @@ export type Database = {
         Args: { geom: unknown; move: number; wrap: number }
         Returns: unknown
       }
+      submit_garage_verification: {
+        Args: {
+          p_business_name?: string
+          p_business_type: string
+          p_cro_number?: string
+          p_garage_id: string
+          p_vat_number?: string
+        }
+        Returns: undefined
+      }
       unlockrows: { Args: { "": string }; Returns: number }
       update_my_request: {
         Args: {
@@ -5083,6 +5097,7 @@ export type Database = {
         }
         Returns: string
       }
+      verification_editable: { Args: { g: string }; Returns: boolean }
       won_request: { Args: { req: string }; Returns: boolean }
     }
     Enums: {
