@@ -4065,6 +4065,10 @@ export type Database = {
         }
         Returns: number
       }
+      check_api_request: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       complete_job: { Args: { p_request_id: string }; Returns: undefined }
       current_terms_version: {
         Args: Record<PropertyKey, never>
@@ -4126,6 +4130,10 @@ export type Database = {
       }
       fleet_can_add: { Args: { p_user: string }; Returns: boolean }
       g_radius: { Args: { p_garage_id: string }; Returns: number }
+      garage_has_customer: {
+        Args: { p_customer_id: string; p_garage_id: string }
+        Returns: boolean
+      }
       garage_is_pro: { Args: { p_garage_id: string }; Returns: boolean }
       garage_quotes_today: { Args: { p_garage_id: string }; Returns: number }
       garage_serviced_vehicle: {
