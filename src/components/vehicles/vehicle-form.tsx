@@ -45,7 +45,7 @@ function fromRow(v?: VehicleRow): FormState {
     engineSizeCustom: v?.engine_size_custom ?? '',
     fuelType: v?.fuel_type ?? '',
     transmission: v?.transmission ?? '',
-    vin: v?.vin ?? '',
+    vin: v?.vehicle_private?.vin ?? '',
     mileageKm: v?.mileage_km?.toString() ?? '',
   };
 }

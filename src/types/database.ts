@@ -3557,6 +3557,33 @@ export type Database = {
           },
         ]
       }
+      vehicle_private: {
+        Row: {
+          updated_at: string
+          vehicle_id: string
+          vin: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          updated_at?: string
+          vehicle_id: string
+          vin?: string | null
+        }
+        Update: {
+          updated_at?: string
+          vehicle_id?: string
+          vin?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicle_private_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: true
+            referencedRelation: "vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vehicle_reminder_notices: {
         Row: {
           due_date: string

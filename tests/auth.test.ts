@@ -97,6 +97,8 @@ describe('role routing', () => {
   it('only allows same-origin relative next paths', () => {
     expect(safeNext('/dashboard/vehicles')).toBe('/dashboard/vehicles');
     expect(safeNext('https://evil.example')).toBeNull();
+    expect(safeNext('/\\evil.example')).toBeNull();
+    expect(safeNext('/\t/evil.example')).toBeNull();
     expect(safeNext('//evil.example')).toBeNull();
     expect(safeNext(null)).toBeNull();
     expect(safeNext('')).toBeNull();

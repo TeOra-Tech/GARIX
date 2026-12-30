@@ -9,9 +9,11 @@ export type VehicleRow = Tables<'vehicles'> & {
   vehicle_makes: { name: string } | null;
   vehicle_models: { name: string } | null;
   vehicle_engines: { label: string } | null;
+  /** Kept apart from the vehicle because garages can read vehicles on repair requests. */
+  vehicle_private: { vin: string | null } | null;
 };
 
-const VEHICLE_SELECT = '*, vehicle_makes(name), vehicle_models(name), vehicle_engines(label)';
+const VEHICLE_SELECT = '*, vehicle_makes(name), vehicle_models(name), vehicle_engines(label), vehicle_private(vin)';
 
 function toDbRow(v: VehicleData, ownerId: string): TablesInsert<'vehicles'> {
   return {
@@ -28,7 +30,7 @@ function toDbRow(v: VehicleData, ownerId: string): TablesInsert<'vehicles'> {
     engine_size_custom: v.engineSizeCustom || null,
     fuel_type: v.fuelType,
     transmission: v.transmission,
-    vin: v.vin || null,
+    vin: v.vin || null, // the database moves this to vehicle_private
     mileage_km: v.mileageKm,
     lookup_source: 'manual',
   };
@@ -162,7 +164,13 @@ export function useUpdateVehicle(id: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (v: VehicleData) => {
-      const { data, error } = await createClient()
+      const supabase = createClient();
+      // Written directly so the VIN can also be cleared.
+      const vin = await supabase
+        .from('vehicle_private')
+        .upsert({ vehicle_id: id, vin: v.vin || null, updated_at: new Date().toISOString() });
+      if (vin.error) throw vin.error;
+      const { data, error } = await supabase
         .from('vehicles')
         .update(toDbRow(v, await ownerId()))
         .eq('id', id)
