@@ -11,5 +11,7 @@ export function roleHome(role: UserRole | null | undefined): '/admin' | '/dashbo
 /** Only allow same-origin relative paths as post-login destinations. */
 export function safeNext(next: string | null | undefined): string | null {
   if (!next) return null;
+  // Browsers read a backslash as a slash (and skip tabs and line breaks), so "/\\evil.com" would leave the site.
+  if (/[\\\u0000-\u001f]/.test(next)) return null;
   return next.startsWith('/') && !next.startsWith('//') ? next : null;
 }

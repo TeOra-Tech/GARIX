@@ -97,13 +97,14 @@ export async function POST(request: Request) {
   });
   if (sent) {
     await admin.from('help_contact_requests').update({ email_sent: true }).eq('id', row.id);
+    // Nothing the sender typed goes in here: the address may belong to someone else.
     await sendEmail({
       to: [d.email],
       reply_to: SUPPORT_EMAIL,
       subject: 'We’ve got your message — Garix',
       text:
-        `Hi ${d.name},\n\nThanks for getting in touch. We’ve received your message and will reply by email within 1 working day.\n\n` +
-        `Your message:\n${d.message}\n\nGarix support\nsupport@garix.ie`,
+        'Hi,\n\nThanks for getting in touch. We’ve received your message and will reply by email within 1 working day.\n\n' +
+        'If you didn’t contact us, you can ignore this email.\n\nGarix support\nsupport@garix.ie',
     });
   }
 
