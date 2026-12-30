@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Linking, View } from 'react-native';
 import { useAuth } from '@/lib/auth';
 import { useRepairCategories } from '@/lib/queries';
 import { DEFAULT_OPENING_HOURS, geocodeAddress, useRegisterGarage } from '@/lib/garage-register';
@@ -7,6 +7,7 @@ import { registerGarageSchema } from '@/shared/validation/garage';
 import { IRISH_COUNTIES } from '@/shared/validation/auth';
 import { Body, Button, Card, Checkbox, ErrorText, H1, H2, Loading, Muted, Screen, SelectField, TextField } from '@/components/ui';
 import { CountyChecklist } from '@/components/county-checklist';
+import { verificationUrl } from '@/components/verify-prompt';
 import { space } from '@/lib/theme';
 
 type Form = {
@@ -65,7 +66,11 @@ export function GarageRegisterForm({ onRegistered }: { onRegistered: (garageId: 
       onSuccess: async (garageId) => {
         Alert.alert(
           'Garage registered',
-          'Thanks! Our team will verify your details, usually within 3 working days. You can set your opening hours, photos and certifications on garix.ie.',
+          'Next, verify your garage: choose company or sole trader and send us your documents on garix.ie. We usually check them within 3 working days. You can set your opening hours and photos there too.',
+          [
+            { text: 'Later', style: 'cancel' },
+            { text: 'Verify now', onPress: () => Linking.openURL(verificationUrl(garageId)) },
+          ],
         );
         await onRegistered(garageId);
       },
@@ -77,7 +82,7 @@ export function GarageRegisterForm({ onRegistered }: { onRegistered: (garageId: 
     <Screen edges={['bottom']}>
       <View style={{ gap: 6 }}>
         <H1>Register your garage</H1>
-        <Body>Free to register. Once we’ve verified your details, repair requests near you appear in your feed and you quote for the jobs you want.</Body>
+        <Body>Free to register. Once we’ve checked your documents, repair requests near you appear in your feed and you quote for the jobs you want.</Body>
       </View>
 
       <H2>Business</H2>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert, Linking, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
   DELETABLE_REQUEST_STATUSES,
@@ -39,6 +39,7 @@ function QuoteCard({ q, now, canAccept, accepted, onAccept, accepting, onMessage
           <Muted>incl. VAT</Muted>
         </View>
       </View>
+      {q.garages?.verified_at ? <Pill text="✓ Verified garage" tone="success" /> : null}
       {q.is_priority && <Pill text="Priority quote" tone="success" />}
       <View style={{ gap: 2 }}>
         {[
@@ -69,6 +70,14 @@ function QuoteCard({ q, now, canAccept, accepted, onAccept, accepting, onMessage
       </Muted>
       {q.warranty_info ? <Muted>Warranty: {q.warranty_info}</Muted> : null}
       {q.notes ? <Body>{q.notes}</Body> : null}
+      {q.garages && (
+        <Button
+          title="View profile"
+          accessibilityLabel={`View ${q.garages.name}’s profile on garix.ie`}
+          variant="secondary"
+          onPress={() => Linking.openURL(`https://garix.ie/garages/${q.garages!.slug}`)}
+        />
+      )}
       {accepted && <Pill text="Accepted" tone="success" />}
       {canAccept && q.status === 'submitted' && !expired && <Button title="Accept this quote" onPress={onAccept} loading={accepting} />}
       {(q.status === 'submitted' || accepted) && (

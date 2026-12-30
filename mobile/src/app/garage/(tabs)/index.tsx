@@ -11,12 +11,13 @@ import {
   useWallet,
 } from '@/lib/garage';
 import { URGENCY_LABELS } from '@/shared/validation/request';
+import { VerifyPrompt } from '@/components/verify-prompt';
 import { GarageHeader } from '@/components/garage-header';
 import { Body, Card, ErrorText, Loading, Muted, Pill, Screen } from '@/components/ui';
 import { colors, fonts } from '@/lib/theme';
 
 const STATUS_COPY: Record<string, string> = {
-  pending_verification: 'Your garage is waiting for verification. You can see requests once it’s approved.',
+  pending_verification: 'Your garage is waiting for approval. You can see requests once it’s approved.',
   pending_approval: 'Your garage is waiting for approval. You can see requests once it’s approved.',
   suspended: 'Your garage is suspended. Contact garages@garix.ie.',
   rejected: 'Your garage application was not approved. Contact garages@garix.ie.',
@@ -53,6 +54,8 @@ export default function GarageFeed() {
           <Body>{STATUS_COPY[garage.status] ?? 'Your garage is not active yet.'}</Body>
         </Card>
       )}
+
+      {!garage.verified_at && <VerifyPrompt garageId={garage.id} />}
 
       {active && (
         <Card>

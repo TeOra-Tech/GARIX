@@ -9,7 +9,7 @@ import { CREDIT_DEFAULTS } from '@/shared/credits';
 import { quoteTotals, type QuoteData } from '@/shared/validation/quote';
 
 // ---------------------------------------------------------------- garages
-export type OwnedGarage = Pick<Tables<'garages'>, 'id' | 'name' | 'slug' | 'status' | 'plan' | 'avg_rating' | 'review_count' | 'service_counties'>;
+export type OwnedGarage = Pick<Tables<'garages'>, 'id' | 'name' | 'slug' | 'status' | 'plan' | 'avg_rating' | 'review_count' | 'service_counties' | 'verified_at'>;
 
 export function useMyGarages() {
   return useQuery({
@@ -17,11 +17,24 @@ export function useMyGarages() {
     queryFn: async (): Promise<OwnedGarage[]> => {
       const { data, error } = await supabase
         .from('garages')
-        .select('id, name, slug, status, plan, avg_rating, review_count, service_counties')
+        .select('id, name, slug, status, plan, avg_rating, review_count, service_counties, verified_at')
         .eq('owner_id', await currentUserId())
         .order('created_at');
       if (error) throw error;
       return data;
+    },
+  });
+}
+
+/** Where the garage's documents are: null = not sent yet. */
+export function useGarageVerification(garageId: string | undefined) {
+  return useQuery({
+    queryKey: ['garage_verification', garageId],
+    enabled: !!garageId,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('garage_verifications').select('status').eq('garage_id', garageId!).maybeSingle();
+      if (error) throw error;
+      return { status: data?.status ?? null };
     },
   });
 }
@@ -276,7 +289,7 @@ export function submitErrorMessage(error: unknown, cost: number): string {
       return `You need ${cost} credits to send this quote. Your wallet doesn’t have enough.`;
     if (error.code.includes('QUOTE_DAILY_LIMIT')) return 'You’ve reached the Basic plan’s limit of 3 quotes today. Try again tomorrow.';
     if (error.code === 'REQUEST_NOT_OPEN') return 'This request is no longer open for quotes.';
-    if (error.code === 'GARAGE_NOT_ACTIVE') return 'Your garage must be verified before you can quote.';
+    if (error.code === 'GARAGE_NOT_ACTIVE') return 'Your garage must be approved before you can quote.';
     if (error.code === 'ALREADY_QUOTED') return 'You have already quoted on this request.';
     if (error.code === 'OWN_REQUEST') return 'You can’t quote on your own request.';
     if (error.code === 'INVALID_INPUT') return 'Check the quote details and try again.';

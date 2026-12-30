@@ -312,7 +312,7 @@ export function requestActionError(error: unknown): string {
 
 // ---------------------------------------------------------------- quotes
 export type QuoteWithGarage = Tables<'quotes'> & {
-  garages: { name: string; slug: string; avg_rating: number | null; review_count: number | null } | null;
+  garages: { name: string; slug: string; avg_rating: number | null; review_count: number | null; verified_at: string | null } | null;
   quote_items: Tables<'quote_items'>[];
 };
 
@@ -322,7 +322,7 @@ export function useRequestQuotes(requestId: string) {
     queryFn: async (): Promise<QuoteWithGarage[]> => {
       const { data, error } = await supabase
         .from('quotes')
-        .select('*, garages(name, slug, avg_rating, review_count), quote_items(*)')
+        .select('*, garages(name, slug, avg_rating, review_count, verified_at), quote_items(*)')
         .eq('request_id', requestId)
         .order('created_at');
       if (error) throw error;

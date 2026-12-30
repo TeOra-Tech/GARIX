@@ -306,6 +306,7 @@ export function garageNotificationRoute(n: AppNotification): string | null {
     case 'garage_approved':
       return '/garage/account';
     default:
+      if (data.kind === 'garage_verification') return '/garage/account';
       return data.kind === 'quote_expired' ? '/garage/quotes' : null;
   }
 }

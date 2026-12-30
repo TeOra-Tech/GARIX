@@ -66,7 +66,7 @@ export default function Home() {
         {requests.isPending ? (
           <Loading />
         ) : active.length === 0 ? (
-          <Muted>No active requests. Post one and verified garages near you will send quotes.</Muted>
+          <Muted>No active requests. Post one and garages near you will send quotes.</Muted>
         ) : (
           active.slice(0, 3).map((r) => (
             <Card key={r.id} style={{ backgroundColor: colors.white }} onPress={() => router.push(`/requests/${r.id}`)} accessibilityLabel={`${r.title}, ${r.status.replace('_', ' ')}`}>

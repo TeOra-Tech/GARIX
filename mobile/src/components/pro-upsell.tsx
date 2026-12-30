@@ -13,7 +13,7 @@ export function ProUpsell({ garage, feature, body }: { garage: OwnedGarage; feat
       {garage.status === 'active' ? (
         <BuyButton garageId={garage.id} product="pro" title="Upgrade to Garix Pro" />
       ) : (
-        <Muted>You can upgrade once your garage is verified.</Muted>
+        <Muted>You can upgrade once your garage is approved.</Muted>
       )}
     </Card>
   );

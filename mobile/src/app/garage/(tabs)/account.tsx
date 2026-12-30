@@ -8,12 +8,13 @@ import { LEDGER_LABELS, isProSubscription, useCreditLedger, useGarageSubscriptio
 import { Body, Button, Card, H2, Loading, Muted, Pill, Screen } from '@/components/ui';
 import { NotificationSettings } from '@/components/notification-settings';
 import { DeleteAccountCard, HelpLinks, ProfileCard } from '@/components/account-sections';
+import { VerifyPrompt } from '@/components/verify-prompt';
 import { BuyButton } from '@/components/buy-button';
 import { colors, fonts } from '@/lib/theme';
 
 const STATUS_LABEL: Record<string, string> = {
-  active: 'Verified',
-  pending_verification: 'Waiting for verification',
+  active: 'Active',
+  pending_verification: 'Waiting for approval',
   pending_approval: 'Waiting for approval',
   suspended: 'Suspended',
   rejected: 'Not approved',
@@ -61,9 +62,11 @@ export default function GarageAccount() {
 
   return (
     <Screen edges={[]}>
+      {garage && !garage.verified_at && <VerifyPrompt garageId={garage.id} />}
       {garage && (
         <Card>
           <H2>{garage.name}</H2>
+          {garage.verified_at ? <Pill text="✓ Verified garage" tone="success" /> : null}
           <Row label="Status" value={STATUS_LABEL[garage.status] ?? garage.status} />
           {plansEnabled && <Row label="Plan" value={isPro ? 'Garix Pro' : 'Basic'} />}
           {plansEnabled && !isPro && garage.status === 'active' && (
